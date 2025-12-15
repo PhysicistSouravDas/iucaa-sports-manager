@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IUCAA Sports Events 2025–26</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #0d0d0d;
+            color: #f1f1f1;
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            text-align: center;
+        }
+
+        .notice {
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .countdown {
+            font-size: 1.5rem;
+            color: #00c8ff;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/IUCAA_logo.svg/1194px-IUCAA_logo.svg.png" width=100px></div>
+    <div class="notice">
+        IUCAA Annual Sports Events 2025–26 coming up
+    </div>
+
+    <div class="countdown" id="countdown">
+        Loading countdown...
+    </div>
+
+    <script>
+        // Target date: Dec 15, 2025 at 17:00 (5 PM)
+        var targetDate = new Date("December 22, 2025 17:00:00").getTime();
+
+        var timer = setInterval(function() {
+            var now = new Date().getTime();
+            var distance = targetDate - now;
+
+            if (distance <= 0) {
+                clearInterval(timer);
+                document.getElementById("countdown").innerHTML = "The event has started!";
+                return;
+            }
+
+            var days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            var hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            var minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            var seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            document.getElementById("countdown").innerHTML =
+                days + "d " + hours + "h " + minutes + "m " + seconds + "s ";
+        }, 1000);
+    </script>
+
+</body>
+</html>
+
