@@ -125,3 +125,8 @@ STATIC_ROOT = '/var/www/html/static'
 # https://docs.djangoproject.com/en/3.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# media url
+MEDIA_URL = '/rules/'
+MEDIA_ROOT = BASE_DIR / 'media' / 'rules'
+

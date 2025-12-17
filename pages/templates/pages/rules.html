@@ -1,0 +1,338 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Rules - IUCAA Sports Events 2025–26</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+/* ---------- RESET & BASE ---------- */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+body {
+    background: radial-gradient(circle at bottom center, #1a1a2e 0%, #000000 100%);
+    color: #f1f1f1;
+    font-family: "Poppins", sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    overflow: hidden;
+    position: relative;
+}
+
+/* ---------- STARFIELD ---------- */
+#starfield {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.star {
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+    opacity: 0.8;
+    animation: twinkle var(--duration) ease-in-out infinite;
+    animation-delay: var(--delay);
+}
+
+@keyframes twinkle {
+    0%, 100% { opacity: 0.2; transform: scale(0.8); }
+    50% { opacity: 1; transform: scale(1.2); box-shadow: 0 0 4px white; }
+}
+
+/* ---------- SHOOTING STARS ---------- */
+.shooting-star {
+    position: absolute;
+    height: 2px;
+    background: linear-gradient(-45deg, rgba(255,255,255,1), rgba(0,0,255,0));
+    border-radius: 999px;
+    filter: drop-shadow(0 0 6px rgba(105, 155, 255, 1));
+    animation: tail 3000ms ease-in-out infinite, shooting 3000ms ease-in-out infinite;
+    opacity: 0;
+    z-index: 1;
+    transform-origin: right;
+}
+
+.shooting-star::before {
+    content: '';
+    position: absolute;
+    top: calc(50% - 1px);
+    right: 0;
+    height: 2px;
+    background: linear-gradient(-45deg, rgba(0, 0, 255, 0), rgba(95, 200, 255, 1), rgba(0, 0, 255, 0));
+    transform: translateX(50%) rotateZ(45deg);
+    border-radius: 100%;
+    animation: shining 3000ms ease-in-out infinite;
+}
+
+/* ---------- MAIN CARD ---------- */
+.container {
+    max-width: 600px;
+    width: 90%;
+    padding: 50px 30px;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 24px;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+    position: relative;
+    z-index: 10;
+    margin-bottom: 50px;
+    transition: transform 0.3s ease;
+}
+
+.container:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 40px rgba(0, 180, 255, 0.15), inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+
+.logo img {
+    width: 100px;
+    margin-bottom: 20px;
+    filter: drop-shadow(0 0 10px rgba(255,255,255,0.2));
+}
+
+.title {
+    font-size: 2.1rem;
+    margin-bottom: 10px;
+    background: linear-gradient(to right, #ffffff, #a0d8ef);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: 1px;
+}
+
+.subtitle {
+    font-weight: 300;
+    color: #cccccc;
+    margin-bottom: 30px;
+    font-size: 1.2rem;
+    letter-spacing: 0.5px;
+}
+
+/* ---------- PDF LIST ---------- */
+.pdf-list {
+    text-align: left;
+    margin-top: 20px;
+}
+
+.pdf-list a {
+    display: block;
+    color: #4db8ff;
+    text-decoration: none;
+    margin: 5px 0;
+    padding: 5px;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+}
+
+.pdf-list a:hover {
+    background: rgba(77,184,255,0.2);
+}
+
+/* ---------- DYNAMIC WAVES ---------- */
+.waves {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 15vh;
+    min-height: 100px;
+    max-height: 250px;
+    z-index: 5;
+    pointer-events: none;
+}
+
+.waves-svg {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.parallax > use {
+    animation: move-forever 25s cubic-bezier(.55,.5,.45,.5) infinite;
+}
+
+.parallax > use:nth-child(1) { animation-delay: -2s; animation-duration: 7s; fill: rgba(0,168,204,0.7); }
+.parallax > use:nth-child(2) { animation-delay: -3s; animation-duration: 10s; fill: rgba(0,136,170,0.5); }
+.parallax > use:nth-child(3) { animation-delay: -4s; animation-duration: 13s; fill: rgba(0,102,136,0.3); }
+.parallax > use:nth-child(4) { animation-delay: -5s; animation-duration: 20s; fill: rgba(0,0,0,0.2); }
+
+@keyframes move-forever {
+    0% { transform: translate3d(-90px, 0, 0); }
+    100% { transform: translate3d(85px, 0, 0); }
+}
+
+/* ---------- CURSOR GLOW ---------- */
+.cursor-glow {
+    position: fixed;
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(circle, rgba(0, 180, 255, 0.15), transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    z-index: 4;
+    transition: opacity 0.3s ease;
+    mix-blend-mode: screen;
+}
+
+/* ---------- FLOATING SPORTS ICONS ---------- */
+.sport-icon {
+    position: fixed;
+    width: 40px;
+    height: 40px;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 1;
+    color: rgba(255,255,255,0.4);
+}
+
+.sport-icon svg {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 0 5px rgba(255,255,255,0.3));
+}
+
+@keyframes float-up {
+    0% { opacity: 0; transform: translateY(100vh) rotate(0deg) scale(0.8); }
+    10% { opacity: 0.5; }
+    90% { opacity: 0.5; }
+    100% { opacity: 0; transform: translateY(-20vh) rotate(360deg) scale(1.2); }
+}
+
+/* ---------- MEDIA QUERIES ---------- */
+@media (max-width: 768px) {
+    .title { font-size: 1.8rem; }
+}
+</style>
+</head>
+
+<body>
+<div class="cursor-glow" id="glow"></div>
+<div id="starfield"></div>
+
+<div class="container">
+    <div class="logo">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/IUCAA_logo.svg/1194px-IUCAA_logo.svg.png" alt="IUCAA Logo">
+    </div>
+    <div class="title">IUCAA Annual Sports Events 2025–26</div>
+    <div class="subtitle">Rules & Regulations</div>
+
+    <div class="pdf-list">
+        {% if pdfs %}
+            {% for pdf in pdfs %}
+                <a href="{{ MEDIA_URL }}{{ pdf }}" target="_blank">{{ pdf|slice:":-4" }}</a>
+            {% endfor %}
+        {% else %}
+            <p>No PDFs available at the moment.</p>
+        {% endif %}
+    </div>
+
+    <div style="margin-top:25px;">
+        <a href="/" style="color:#4db8ff; font-size:1.1rem; text-decoration:none; border-bottom:1px solid rgba(77,184,255,0.5);">
+            &larr; Back to Home
+        </a>
+    </div>
+</div>
+
+<div class="waves">
+    <svg class="waves-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 24 150 28" preserveAspectRatio="none" shape-rendering="auto">
+        <defs>
+            <path id="gentle-wave" d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z" />
+        </defs>
+        <g class="parallax">
+            <use xlink:href="#gentle-wave" x="48" y="0" />
+            <use xlink:href="#gentle-wave" x="48" y="3" />
+            <use xlink:href="#gentle-wave" x="48" y="5" />
+            <use xlink:href="#gentle-wave" x="48" y="7" />
+        </g>
+    </svg>
+</div>
+
+<script>
+// ---------- STARFIELD ----------
+const starfield = document.getElementById("starfield");
+const starCount = 150;
+for (let i = 0; i < starCount; i++) {
+    const star = document.createElement("div");
+    star.className = "star";
+    const x = Math.random() * 100;
+    const y = Math.random() * 100;
+    const size = Math.random() * 2 + 1;
+    const duration = Math.random() * 3 + 2;
+    const delay = Math.random() * 5;
+
+    star.style.left = `${x}%`;
+    star.style.top = `${y}%`;
+    star.style.width = `${size}px`;
+    star.style.height = `${size}px`;
+    star.style.setProperty('--duration', `${duration}s`);
+    star.style.setProperty('--delay', `${delay}s`);
+    
+    starfield.appendChild(star);
+}
+
+// ---------- CURSOR GLOW ----------
+const glow = document.getElementById("glow");
+document.addEventListener("mousemove", e => {
+    glow.style.left = e.clientX + "px";
+    glow.style.top = e.clientY + "px";
+});
+
+// ---------- SHOOTING STARS ----------
+function createShootingStar() {
+    const star = document.createElement("div");
+    star.className = "shooting-star";
+    const startY = Math.random() * (window.innerHeight / 2);
+    const startX = Math.random() * window.innerWidth;
+
+    star.style.top = startY + "px";
+    star.style.left = startX + "px";
+    
+    const duration = 1.5 + Math.random();
+    star.style.animation = `shoot ${duration}s linear forwards`;
+    
+    document.body.appendChild(star);
+    setTimeout(() => { if(document.body.contains(star)) star.remove(); }, duration*1000);
+}
+setInterval(() => { if(Math.random() > 0.7) createShootingStar(); }, 2000);
+
+// ---------- SPORTS ICONS ----------
+const sportsIcons = {
+    tabletennis: `<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10" fill="#e74c3c"/><rect x="11" y="2" width="2" height="20" fill="#c0392b"/></svg>`,
+    cricket: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 20h2v-8h-2v8zm3 0h2v-8h-2v8zm3 0h2v-8h-2v8z" fill="#d35400"/><rect x="14" y="2" width="4" height="20" rx="1" fill="#f1c40f"/></svg>`,
+    badminton: `<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="18" r="3" fill="#ecf0f1"/><path d="M12 15l-5-10h10z" fill="#ecf0f1" opacity="0.8"/></svg>`,
+    chess: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l-2 2h4l-2-2zm-3 4l-1 8h8l-1-8h-6zm-1 9v3h10v-3h-10z" fill="#bdc3c7"/></svg>`
+};
+function spawnSportsIcon() {
+    const iconNames = Object.keys(sportsIcons);
+    const randomIcon = iconNames[Math.floor(Math.random() * iconNames.length)];
+    const icon = document.createElement("div");
+    icon.className = "sport-icon";
+    icon.innerHTML = sportsIcons[randomIcon];
+    icon.style.left = Math.random() * 90 + 5 + "vw";
+    icon.style.animation = `float-up ${15 + Math.random() * 10}s linear forwards`;
+    document.body.appendChild(icon);
+    setTimeout(() => { if(icon.parentNode) icon.remove(); }, 25000);
+}
+setInterval(spawnSportsIcon, 2500);
+</script>
+</body>
+</html>
+
