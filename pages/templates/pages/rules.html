@@ -1,10 +1,12 @@
 {% load static %}
+{% load pdf_filters %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Rules - IUCAA Sports Events 2025–26</title>
+<link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
 <style>
 /* ---------- RESET & BASE ---------- */
@@ -237,7 +239,7 @@ body {
     <div class="pdf-list">
         {% if pdfs %}
             {% for pdf in pdfs %}
-                <a href="{{ MEDIA_URL }}{{ pdf }}" target="_blank">{{ pdf|slice:":-4" }}</a>
+                <a href="{{ MEDIA_URL }}{{ pdf }}" target="_blank">{{ pdf|human_readable }}</a>
             {% endfor %}
         {% else %}
             <p>No PDFs available at the moment.</p>
