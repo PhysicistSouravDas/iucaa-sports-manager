@@ -110,6 +110,25 @@ body {
     z-index: 10;
     margin-bottom: 50px;
     transition: transform 0.3s ease;
+    max-height: 80vh;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(77, 184, 255, 0.3) transparent;
+}
+
+/* Custom Scrollbar for Chrome/Safari/Edge */
+.container::-webkit-scrollbar {
+    width: 6px;
+}
+.container::-webkit-scrollbar-track {
+    background: transparent;
+}
+.container::-webkit-scrollbar-thumb {
+    background: rgba(77, 184, 255, 0.3);
+    border-radius: 10px;
+}
+.container::-webkit-scrollbar-thumb:hover {
+    background: rgba(77, 184, 255, 0.5);
 }
 
 .container:hover {
@@ -255,11 +274,99 @@ body {
     }
 }
 
+/* ---------- MATCH SCHEDULE STYLES ---------- */
+.section-header {
+    margin-top: 30px;
+    margin-bottom: 15px;
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: #4db8ff;
+    text-shadow: 0 0 10px rgba(77, 184, 255, 0.3);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding-bottom: 5px;
+}
+
+.match-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 25px;
+    font-size: 0.9rem;
+}
+
+.match-table th, .match-table td {
+    padding: 12px 8px;
+    text-align: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.match-table th {
+    color: #a0d8ef;
+    font-weight: 500;
+    text-transform: uppercase;
+    font-size: 0.8rem;
+    letter-spacing: 0.5px;
+}
+
+.match-table tr:last-child td {
+    border-bottom: none;
+}
+
+.match-table tr:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.vs-badge {
+    color: #ffcc00; /* Goldish for VS */
+    font-weight: bold;
+    font-style: italic;
+    margin: 0 5px;
+}
+
+.time-slot {
+    font-family: 'Courier New', monospace;
+    color: #ccc;
+    font-size: 0.85rem;
+}
+
+.match-row {
+    transition: background 0.2s;
+}
+
+/* Status/Result Placeholder for later */
+.match-result {
+    font-weight: bold;
+    color: #4db8ff;
+}
+
 /* ---------- MEDIA QUERIES ---------- */
 @media (max-width: 768px) {
     .title { font-size: 1.8rem; }
     .countdown { font-size: 1.4rem; padding: 10px 15px; }
     .waves { height: 100px; }
+}
+/* ---------- LIVE INDICATOR ---------- */
+.blink-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    background-color: #ff3333; /* Red color */
+    border-radius: 50%;
+    margin-left: 8px;
+    box-shadow: 0 0 8px rgba(255, 51, 51, 0.8);
+    animation: blink-animation 1.5s infinite ease-in-out;
+}
+
+@keyframes blink-animation {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.8); }
+}
+
+.live-text {
+    color: #ff3333;
+    font-weight: bold;
+    letter-spacing: 1px;
 }
 </style>
 </head>
@@ -275,28 +382,76 @@ body {
         <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/IUCAA_logo.svg/1194px-IUCAA_logo.svg.png" alt="IUCAA Logo">
     </div>
     <div class="title">IUCAA Annual Sports Events 2025–26</div>
-    <div class="subtitle">Get ready for the sporting spirit!</div>
-    <div style="margin-top: 25px;">
-        <a href="/rules/" style="
-            color:#4db8ff;
-            font-size:1.2rem;
-            text-decoration:none;
-            border-bottom:1px solid rgba(77,184,255,0.5);
-        ">
-            View Rules & Regulations
+    <div class="subtitle">Today's Fixtures: Dec 22 (Monday)</div>
+
+    <div style="margin-bottom: 25px;">
+        <a href="/rules/" style="margin-right: 15px; color:#4db8ff; font-size:1rem; text-decoration:none; border-bottom:1px solid rgba(77,184,255,0.5);">
+            Rules & Regulations
         </a>
-	<br>
-        <a href="/match/" style="
-            color:#4db8ff;
-            font-size:1.2rem;
-            text-decoration:none;
-            border-bottom:1px solid rgba(77,184,255,0.5);
-        ">
-            Match Schedule
+        <a href="/match/" style="color:#4db8ff; font-size:1rem; text-decoration:none; border-bottom:1px solid rgba(77,184,255,0.5);">
+            Full Schedule
         </a>
     </div>
-    <br>
-    <div class="countdown" id="countdown">Loading...</div>
+
+    <div class="section-header">Carrom</div>
+    <table class="match-table">
+        <thead>
+            <tr>
+                <th>Time</th>
+                <th>Board 1</th>
+                <th>Board 2</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr class="match-row">
+                <td class="time-slot">6:00 - 6:35 PM</td>
+                <td>Asmi More <span class="vs-badge">VS</span> Biplab Sarkar</td>
+                <td>Jishnu Patra <span class="vs-badge">VS</span> Namita Uppal</td>
+            </tr>
+            <tr class="match-row">
+                <td class="time-slot">6:40 - 7:15 PM</td>
+                <td>Hrudayee/Rahul <span class="vs-badge">VS</span> Nishad/Prashant</td>
+                <td>Kedar Kailas <span class="vs-badge">VS</span> Harshad Laxman</td>
+            </tr>
+            <tr class="match-row">
+                <td class="time-slot">7:20 - 7:55 PM</td>
+                <td>Avneesh Iyer <span class="vs-badge">VS</span> Deepak Kathait</td>
+                <td>Khushi Lalit <span class="vs-badge">VS</span> Shankar Kurmi</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="section-header">Table Tennis</div>
+    <table class="match-table">
+        <thead>
+            <tr>
+                <th>Time</th>
+                <th>Match</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr class="match-row">
+                <td class="time-slot">06:00 - 06:20 PM</td>
+                <td>Khushi <span class="vs-badge">VS</span> Alok <br><small>(Group B)</small></td>
+            </tr>
+            <tr class="match-row">
+                <td class="time-slot">06:30 - 06:50 PM</td>
+                <td>Deepak <span class="vs-badge">VS</span> Alok <br><small>(Group B)</small></td>
+            </tr>
+            <tr class="match-row">
+                <td class="time-slot">07:00 - 07:20 PM</td>
+                <td>Apratim <span class="vs-badge">VS</span> Rahul <br><small>(Group A)</small></td>
+            </tr>
+            <tr class="match-row">
+                <td class="time-slot">07:30 - 07:50 PM</td>
+                <td>Swarnim <span class="vs-badge">VS</span> Sudeb <br><small>(Group A)</small></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div style="margin-top: 30px; font-size: 0.9rem; color: #888;">
+        Event Status: <span id="countdown" style="color: #4db8ff;">Loading...</span>
+    </div>
 </div>
 
 <div class="waves">
@@ -324,7 +479,7 @@ function updateTimer() {
     const distance = targetDate - now;
 
     if (distance <= 0) {
-        countdown.innerHTML = "The event has started!";
+        countdown.innerHTML = '<span class="live-text">LIVE</span><span class="blink-dot"></span>';
         return;
     }
 
