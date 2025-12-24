@@ -127,6 +127,15 @@ STATIC_ROOT = '/var/www/html/static'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # media url
-MEDIA_URL = '/rules/'
-MEDIA_ROOT = BASE_DIR / 'media' / 'rules'
+#MEDIA_URL = '/rules/'
+#MEDIA_ROOT = BASE_DIR / 'media' / 'rules'
 
+
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
+
+RULES_SUBDIR = 'rules'
+MATCH_SUBDIR = 'match'
+
+#MEDIA_MATCH_URL = '/match/'
+#MEDIA_MATCH_ROOT = BASE_DIR / 'media' / 'match'
