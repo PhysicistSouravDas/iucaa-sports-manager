@@ -1,0 +1,735 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=0">
+<title>IUCAA Badminton Schedule 2025–26</title>
+<link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+/* ---------- RESET & BASE ---------- */
+* { 
+    margin: 0; 
+    padding: 0; 
+    box-sizing: border-box; 
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+body {
+    background: radial-gradient(circle at bottom center, #1a1a2e 0%, #000000 100%);
+    color: #f1f1f1;
+    font-family: "Poppins", sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    overflow: hidden;
+    position: relative;
+}
+
+/* ---------- STARFIELD ---------- */
+#starfield {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.star {
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+    opacity: 0.8;
+    animation: twinkle var(--duration) ease-in-out infinite;
+    animation-delay: var(--delay);
+}
+
+@keyframes twinkle {
+    0%, 100% { opacity: 0.2; transform: scale(0.8); }
+    50% { opacity: 1; transform: scale(1.2); box-shadow: 0 0 4px white; }
+}
+
+/* ---------- SHOOTING STARS ---------- */
+.shooting-star {
+    position: absolute;
+    height: 2px;
+    background: linear-gradient(-45deg, rgba(255,255,255,1), rgba(0,0,255,0));
+    border-radius: 999px;
+    filter: drop-shadow(0 0 6px rgba(105, 155, 255, 1));
+    animation: tail 3000ms ease-in-out infinite, shooting 3000ms ease-in-out infinite;
+    opacity: 0;
+    z-index: 1;
+    transform-origin: right;
+}
+
+.shooting-star::before {
+    content: '';
+    position: absolute;
+    top: calc(50% - 1px);
+    right: 0;
+    height: 2px;
+    background: linear-gradient(-45deg, rgba(0, 0, 255, 0), rgba(95, 200, 255, 1), rgba(0, 0, 255, 0));
+    transform: translateX(50%) rotateZ(45deg);
+    border-radius: 100%;
+    animation: shining 3000ms ease-in-out infinite;
+}
+
+@keyframes shoot {
+    0% { transform: rotate(45deg) translateX(0); opacity: 1; width: 0; }
+    10% { width: 100px; }
+    100% { transform: rotate(45deg) translateX(120vw); opacity: 0; width: 0; }
+}
+
+/* ---------- MAIN CARD ---------- */
+.container {
+    max-width: 800px; /* Made slightly wider for full schedule */
+    width: 95%;
+    padding: 40px 20px;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 24px;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+    position: relative;
+    z-index: 10;
+    margin-bottom: 80px; /* Space for waves */
+    transition: transform 0.3s ease;
+    height: 85vh; /* Fixed height container */
+    overflow-y: auto; /* Scrollable content */
+    scrollbar-width: thin;
+    scrollbar-color: rgba(77, 184, 255, 0.3) transparent;
+}
+
+/* Custom Scrollbar */
+.container::-webkit-scrollbar { width: 6px; }
+.container::-webkit-scrollbar-track { background: transparent; }
+.container::-webkit-scrollbar-thumb { background: rgba(77, 184, 255, 0.3); border-radius: 10px; }
+.container:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 40px rgba(0, 180, 255, 0.15), inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+
+.logo img {
+    width: 80px;
+    margin-bottom: 10px;
+    filter: drop-shadow(0 0 10px rgba(255,255,255,0.2));
+}
+
+.title {
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: 5px;
+    background: linear-gradient(to right, #ffffff, #a0d8ef);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: 1px;
+}
+
+/* ---------- WAVES ---------- */
+.waves {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 12vh;
+    min-height: 80px;
+    z-index: 5;
+    pointer-events: none;
+}
+
+.waves-svg {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.parallax > use { animation: move-forever 25s cubic-bezier(.55,.5,.45,.5) infinite; }
+.parallax > use:nth-child(1) { animation-delay: -2s; animation-duration: 7s; fill: rgba(0, 168, 204, 0.7); }
+.parallax > use:nth-child(2) { animation-delay: -3s; animation-duration: 10s; fill: rgba(0, 136, 170, 0.5); }
+.parallax > use:nth-child(3) { animation-delay: -4s; animation-duration: 13s; fill: rgba(0, 102, 136, 0.3); }
+.parallax > use:nth-child(4) { animation-delay: -5s; animation-duration: 20s; fill: rgba(0, 0, 0, 0.2); }
+
+@keyframes move-forever {
+    0% { transform: translate3d(-90px, 0, 0); }
+    100% { transform: translate3d(85px, 0, 0); }
+}
+
+/* ---------- CURSOR GLOW ---------- */
+.cursor-glow {
+    position: fixed;
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(circle, rgba(0, 180, 255, 0.15), transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    z-index: 4;
+    transition: opacity 0.3s ease;
+    mix-blend-mode: screen;
+}
+
+/* ---------- SPORT ICONS ---------- */
+.sport-icon {
+    position: fixed;
+    width: 40px;
+    height: 40px;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 1;
+    color: rgba(255,255,255,0.4);
+}
+@keyframes float-up {
+    0% { opacity: 0; transform: translateY(100vh) rotate(0deg) scale(0.8); }
+    10% { opacity: 0.5; }
+    90% { opacity: 0.5; }
+    100% { opacity: 0; transform: translateY(-20vh) rotate(360deg) scale(1.2); }
+}
+
+/* ---------- MATCH SCHEDULE STYLES ---------- */
+.date-header {
+    margin-top: 35px;
+    margin-bottom: 10px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #fff;
+    background: rgba(77, 184, 255, 0.15);
+    padding: 8px 15px;
+    border-radius: 8px;
+    text-align: left;
+    border-left: 4px solid #4db8ff;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.match-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 10px;
+    font-size: 0.85rem;
+}
+
+.match-table th, .match-table td {
+    padding: 10px 8px;
+    text-align: left;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.match-table th {
+    color: #a0d8ef;
+    font-weight: 500;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.5px;
+    background: rgba(0,0,0,0.2);
+}
+
+.match-table tr:hover { background: rgba(255, 255, 255, 0.05); }
+
+.vs-badge {
+    color: #ffcc00;
+    font-weight: bold;
+    font-style: italic;
+    margin: 0 4px;
+    font-size: 0.8rem;
+}
+
+.time-slot {
+    font-family: 'Courier New', monospace;
+    color: #4db8ff;
+    font-weight: 600;
+    white-space: nowrap;
+    width: 60px;
+}
+
+.cat-badge {
+    display: inline-block;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.1);
+    font-size: 0.7rem;
+    color: #ccc;
+    margin-top: 4px;
+}
+
+.match-name {
+    display: block;
+    font-size: 0.95rem;
+}
+
+/* MEDIA QUERIES */
+@media (max-width: 768px) {
+    .title { font-size: 1.5rem; }
+    .container { width: 100%; height: 100vh; border-radius: 0; padding: 60px 10px 100px 10px; }
+    .date-header { font-size: 1rem; margin-top: 25px; }
+    
+    /* Mobile Table Optimization */
+    .match-table thead { display: none; } /* Hide headers on mobile */
+    .match-table tr { 
+        display: flex; 
+        flex-direction: column; 
+        background: rgba(255,255,255,0.02); 
+        margin-bottom: 10px; 
+        border-radius: 8px; 
+        padding: 10px; 
+        border: 1px solid rgba(255,255,255,0.05);
+    }
+    .match-table td { border: none; padding: 2px 0; }
+    .time-slot { font-size: 0.9rem; margin-bottom: 5px; color: #ffcc00; }
+    .match-name { font-size: 1rem; margin-bottom: 5px; }
+    .cat-badge { font-size: 0.75rem; background: transparent; padding: 0; color: #4db8ff; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="cursor-glow" id="glow"></div>
+<div id="starfield"></div>
+
+<div class="container">
+    <div class="logo">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/IUCAA_logo.svg/1194px-IUCAA_logo.svg.png" alt="IUCAA Logo">
+    </div>
+    <div class="title">Badminton Schedule</div>
+    <div style="color: #888; font-size: 0.9rem; margin-bottom: 20px;">IUCAA Annual Sports Events 2025–26</div>
+    <div style="margin-bottom:25px;">
+        <a href="/" style="color:#4db8ff; font-size:1.1rem; text-decoration:none; border-bottom:1px solid rgba(77,184,255,0.5);">
+            &larr; Back to Home
+        </a>
+    </div>
+
+    <div class="date-header">24 Dec (Wed)</div>
+    <table class="match-table">
+        <tbody>
+            <tr>
+                <td class="time-slot">17:30</td>
+                <td>
+                    <span class="match-name">Sourav Das <span class="vs-badge">VS</span> Rahul Gopalakrishnan</span>
+                    <span class="cat-badge">Singles Male (Group A)</span>
+                </td>
+            </tr>
+            <tr>
+                <td class="time-slot">18:15</td>
+                <td>
+                    <span class="match-name">Shreya Mukherjee <span class="vs-badge">VS</span> Khushi Lalit</span>
+                    <span class="cat-badge">Singles Female (Group B)</span>
+                </td>
+            </tr>
+            <tr>
+                <td class="time-slot">19:15</td>
+                <td>
+                    <span class="match-name">Sourav/Shreya <span class="vs-badge">VS</span> Soumil/Yogita</span>
+                    <span class="cat-badge">Mixed Doubles (Group A)</span>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="date-header">25 Dec (Thurs)</div>
+    <table class="match-table">
+        <tbody>
+            <tr>
+                <td class="time-slot">17:30</td>
+                <td>
+                    <span class="match-name">Arjun Kohok <span class="vs-badge">VS</span> Avneesh Iyer</span>
+                    <span class="cat-badge">Kids Boys (RR)</span>
+                </td>
+            </tr>
+            <tr>
+                <td class="time-slot">18:15</td>
+                <td>
+                    <span class="match-name">Sharanya Sukale <span class="vs-badge">VS</span> Anvita Sukale</span>
+                    <span class="cat-badge">Kids Girls (RR)</span>
+                </td>
+            </tr>
+            <tr>
+                <td class="time-slot">19:00</td>
+                <td>
+                    <span class="match-name">Hitesh Deshmukh <span class="vs-badge">VS</span> Kapil Kushwah</span>
+                    <span class="cat-badge">Singles Male (Group B)</span>
+                </td>
+            </tr>
+            <tr>
+                <td class="time-slot">19:45</td>
+                <td>
+                    <span class="match-name">Samyak Marathe <span class="vs-badge">VS</span> Swarnim Shirke</span>
+                    <span class="cat-badge">Singles Male (Group B)</span>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="date-header">26 Dec (Fri)</div>
+    <table class="match-table">
+        <tbody>
+            <tr>
+                <td class="time-slot">17:00</td>
+                <td>
+                    <span class="match-name">Amulya <span class="vs-badge">VS</span> Sourav Das</span>
+                    <span class="cat-badge">Singles Male (Group A)</span>
+                </td>
+            </tr>
+            <tr>
+                <td class="time-slot">17:45</td>
+                <td>
+                    <span class="match-name">Cdr Vijay/Gauri <span class="vs-badge">VS</span> Sandesh/Antara</span>
+                    <span class="cat-badge">Mixed Doubles (Group B)</span>
+                </td>
+            </tr>
+            <tr>
+                <td class="time-slot">18:30</td>
+                <td>
+                    <span class="match-name">Soumil/Yogita <span class="vs-badge">VS</span> Rahul/Harsha</span>
+                    <span class="cat-badge">Mixed Doubles (Group A)</span>
+                </td>
+            </tr>
+            <tr>
+                <td class="time-slot">19:15</td>
+                <td>
+                    <span class="match-name">Sandesh Salunke <span class="vs-badge">VS</span> Harshad Sawant</span>
+                    <span class="cat-badge">Singles Male (Group A)</span>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="date-header">27 Dec (Sat)</div>
+    <table class="match-table">
+        <tbody>
+            <tr>
+                <td class="time-slot">17:30</td>
+                <td>
+                    <span class="match-name">Shreya Mukherjee <span class="vs-badge">VS</span> Antara Ghosh</span>
+                    <span class="cat-badge">Singles Female (Group A)</span>
+                </td>
+            </tr>
+            <tr>
+                <td class="time-slot">18:15</td>
+                <td>
+                    <span class="match-name">Prafull Barathe <span class="vs-badge">VS</span> Shahish Sukale</span>
+                    <span class="cat-badge">Adults Male (RR)</span>
+                </td>
+            </tr>
+            <tr>
+                <td class="time-slot">19:00</td>
+                <td>
+                    <span class="match-name">Sandesh/Antara <span class="vs-badge">VS</span> Kapil/Harleen</span>
+                    <span class="cat-badge">Mixed Doubles (Group B)</span>
+                </td>
+            </tr>
+            <tr>
+                <td class="time-slot">19:45</td>
+                <td>
+                    <span class="match-name">Sourav/Soumil <span class="vs-badge">VS</span> Santosh/Rajesh</span>
+                    <span class="cat-badge">Doubles Male (Group B)</span>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="date-header">28 Dec (Sun)</div>
+    <div style="padding: 20px; background: rgba(255,50,50,0.1); border-radius: 8px; color: #ff9999; font-weight: bold;">
+        NO MATCHES - IUCAA FOUNDATION DAY
+    </div>
+
+    <div class="date-header">29 Dec (Mon)</div>
+    <table class="match-table">
+        <tbody>
+            <tr>
+                <td class="time-slot">17:00</td>
+                <td>
+                    <span class="match-name">Sneha Pandit <span class="vs-badge">VS</span> Harleen Kaur</span>
+                    <span class="cat-badge">Singles Female (Group A)</span>
+                </td>
+            </tr>
+            <tr>
+                <td class="time-slot">17:45</td>
+                <td>
+                    <span class="match-name">Amulya <span class="vs-badge">VS</span> Harshad Sawant</span>
+                    <span class="cat-badge">Singles Male (Group A)</span>
+                </td>
+            </tr>
+            <tr>
+                <td class="time-slot">18:30</td>
+                <td>
+                    <span class="match-name">Sneha/Aniket <span class="vs-badge">VS</span> Cdr Vijay/Gauri</span>
+                    <span class="cat-badge">Mixed Doubles (Group B)</span>
+                </td>
+            </tr>
+            <tr>
+                <td class="time-slot">19:15</td>
+                <td>
+                    <span class="match-name">Swarnim Shirke <span class="vs-badge">VS</span> Hitesh Deshmukh</span>
+                    <span class="cat-badge">Singles Male (Group B)</span>
+                </td>
+            </tr>
+            <tr>
+                <td class="time-slot">19:45</td>
+                <td>
+                    <span class="match-name">Shivaraj Kandhasamy <span class="vs-badge">VS</span> Santosh Bhujbal</span>
+                    <span class="cat-badge">Adults Male (RR)</span>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="date-header">30 Dec (Tues)</div>
+    <table class="match-table">
+        <tbody>
+            <tr>
+                <td class="time-slot">17:30</td>
+                <td>
+                    <span class="match-name">Sneha/Aniket <span class="vs-badge">VS</span> Harleen/Kapil</span>
+                    <span class="cat-badge">Mixed Doubles (Group B)</span>
+                </td>
+            </tr>
+            <tr>
+                <td class="time-slot">18:15</td>
+                <td>
+                    <span class="match-name">Shivaraj Kandhasamy <span class="vs-badge">VS</span> Cdr Vijay</span>
+                    <span class="cat-badge">Adults Male (RR)</span>
+                </td>
+            </tr>
+            <tr>
+                <td class="time-slot">19:00</td>
+                <td>
+                    <span class="match-name">Sourav/Shreya <span class="vs-badge">VS</span> Rahul G/Harsha</span>
+                    <span class="cat-badge">Mixed Doubles (Group A)</span>
+                </td>
+            </tr>
+            <tr>
+                <td class="time-slot">19:45</td>
+                <td>
+                    <span class="match-name">Sneha Pandit <span class="vs-badge">VS</span> Harsha K H</span>
+                    <span class="cat-badge">Singles Female (Group A)</span>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="date-header">31 Dec (Wed)</div>
+    <table class="match-table">
+        <tbody>
+            <tr>
+                <td class="time-slot">17:30</td>
+                <td>
+                    <span class="match-name">Anvita Sukale <span class="vs-badge">VS</span> Hrudayee Gaikwad</span>
+                    <span class="cat-badge">Kids Girls (RR)</span>
+                </td>
+            </tr>
+            <tr>
+                <td class="time-slot">18:15</td>
+                <td>
+                    <span class="match-name">Rahul G/Harsha <span class="vs-badge">VS</span> Arjun/Radha</span>
+                    <span class="cat-badge">Mixed Doubles (Group A)</span>
+                </td>
+            </tr>
+            <tr>
+                <td class="time-slot">19:00</td>
+                <td>
+                    <span class="match-name">Prasanna <span class="vs-badge">VS</span> Vedant</span>
+                    <span class="cat-badge">Kids Boys (RR)</span>
+                </td>
+            </tr>
+            <tr>
+                <td class="time-slot">19:45</td>
+                <td>
+                    <span class="match-name">Shivaraj/Anindya <span class="vs-badge">VS</span> Sagar/Deepak</span>
+                    <span class="cat-badge">Doubles Male (Group B)</span>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="date-header">01 Jan (Thurs)</div>
+    <table class="match-table">
+        <tbody>
+            <tr>
+                <td class="time-slot">17:30</td>
+                <td>
+                    <span class="match-name">Avneesh <span class="vs-badge">VS</span> Vedant</span>
+                    <span class="cat-badge">Kids Boys (RR)</span>
+                </td>
+            </tr>
+            <tr>
+                <td class="time-slot">18:15</td>
+                <td>
+                    <span class="match-name">Hrudayee <span class="vs-badge">VS</span> Radha</span>
+                    <span class="cat-badge">Kids Girls (RR)</span>
+                </td>
+            </tr>
+            <tr>
+                <td class="time-slot">19:00</td>
+                <td>
+                    <span class="match-name">Arjun Kohok <span class="vs-badge">VS</span> Prasanna</span>
+                    <span class="cat-badge">Kids Boys (RR)</span>
+                </td>
+            </tr>
+            <tr>
+                <td class="time-slot">19:45</td>
+                <td>
+                    <span class="match-name">Harleen Kaur <span class="vs-badge">VS</span> Harsha K H</span>
+                    <span class="cat-badge">Singles Female (Group A)</span>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="date-header">02 Jan (Fri)</div>
+    <table class="match-table">
+        <tbody>
+            <tr>
+                <td class="time-slot">17:00</td>
+                <td>
+                    <span class="match-name">Amulya <span class="vs-badge">VS</span> Sandesh Salunke</span>
+                    <span class="cat-badge">Singles Male (Group A)</span>
+                </td>
+            </tr>
+            <tr>
+                <td class="time-slot">17:45</td>
+                <td>
+                    <span class="match-name">Soumil/Yogita <span class="vs-badge">VS</span> Arjun/Radha</span>
+                    <span class="cat-badge">Mixed Doubles (Group A)</span>
+                </td>
+            </tr>
+            <tr>
+                <td class="time-slot">18:30</td>
+                <td>
+                    <span class="match-name">Santosh Bhujbal <span class="vs-badge">VS</span> Shahish Sukale</span>
+                    <span class="cat-badge">Adults Male (RR)</span>
+                </td>
+            </tr>
+            <tr>
+                <td class="time-slot">19:15</td>
+                <td>
+                    <span class="match-name">Swarnim Shirke <span class="vs-badge">VS</span> Kapil Kushwah</span>
+                    <span class="cat-badge">Singles Male (Group B)</span>
+                </td>
+            </tr>
+            <tr>
+                <td class="time-slot">19:45</td>
+                <td>
+                    <span class="match-name">Prafull Barathe <span class="vs-badge">VS</span> Cdr Vijay</span>
+                    <span class="cat-badge">Adults Male (RR)</span>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="date-header">03 Jan (Sat)</div>
+    <table class="match-table">
+        <tbody>
+            <tr>
+                <td class="time-slot">17:30</td>
+                <td>
+                    <span class="match-name">Nishad Prashant <span class="vs-badge">VS</span> Kapil Kushwah</span>
+                    <span class="cat-badge">Singles Male (Group B)</span>
+                </td>
+            </tr>
+            <tr>
+                <td class="time-slot">18:15</td>
+                <td>
+                    <span class="match-name">Sourav/Shreya <span class="vs-badge">VS</span> Arjun/Radha</span>
+                    <span class="cat-badge">Mixed Doubles (Group A)</span>
+                </td>
+            </tr>
+            <tr>
+                <td class="time-slot">19:00</td>
+                <td>
+                    <span class="match-name">Santosh Bhujbal <span class="vs-badge">VS</span> Cdr Vijay</span>
+                    <span class="cat-badge">Adults Male (RR)</span>
+                </td>
+            </tr>
+            <tr>
+                <td class="time-slot">19:45</td>
+                <td>
+                    <span class="match-name">Harshad Sawant <span class="vs-badge">VS</span> Sourav Das</span>
+                    <span class="cat-badge">Singles Male (Group A)</span>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div style="margin-top: 30px; margin-bottom: 20px; font-style: italic; color: #888;">
+        More matches till 17th January...<br>
+        Please check website regularly for updated schedule
+    </div>
+    <div style="margin-top:25px;">
+        <a href="/" style="color:#4db8ff; font-size:1.1rem; text-decoration:none; border-bottom:1px solid rgba(77,184,255,0.5);">
+            &larr; Back to Home
+        </a>
+    </div>
+
+
+</div>
+
+<div class="waves">
+    <svg class="waves-svg" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 24 150 28" preserveAspectRatio="none" shape-rendering="auto">
+    <defs><path id="gentle-wave" d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z" /></defs>
+    <g class="parallax">
+    <use xlink:href="#gentle-wave" x="48" y="0" fill="rgba(0,168,204,0.7)" />
+    <use xlink:href="#gentle-wave" x="48" y="3" fill="rgba(0,136,170,0.5)" />
+    <use xlink:href="#gentle-wave" x="48" y="5" fill="rgba(0,102,136,0.3)" />
+    <use xlink:href="#gentle-wave" x="48" y="7" fill="rgba(0,50,80,0.3)" />
+    </g>
+    </svg>
+</div>
+
+<script>
+// ---------- VISUAL EFFECTS ----------
+const glow = document.getElementById("glow");
+document.addEventListener("mousemove", e => { glow.style.left = e.clientX + "px"; glow.style.top = e.clientY + "px"; });
+
+const starfield = document.getElementById("starfield");
+for (let i = 0; i < 150; i++) {
+    const star = document.createElement("div");
+    star.className = "star";
+    star.style.left = `${Math.random() * 100}%`;
+    star.style.top = `${Math.random() * 100}%`;
+    const size = Math.random() * 2 + 1;
+    star.style.width = `${size}px`;
+    star.style.height = `${size}px`;
+    star.style.setProperty('--duration', `${Math.random() * 3 + 2}s`);
+    star.style.setProperty('--delay', `${Math.random() * 5}s`);
+    starfield.appendChild(star);
+}
+
+function createShootingStar() {
+    const star = document.createElement("div");
+    star.className = "shooting-star";
+    star.style.top = Math.random() * (window.innerHeight / 2) + "px";
+    star.style.left = Math.random() * window.innerWidth + "px";
+    star.style.animation = `shoot ${1.5 + Math.random()}s linear forwards`;
+    document.body.appendChild(star);
+    setTimeout(() => { if(document.body.contains(star)) star.remove(); }, 2500);
+}
+setInterval(() => { if (Math.random() > 0.7) createShootingStar(); }, 2000);
+
+// ---------- FLOATING ICONS ----------
+const sportsIcons = {
+    badminton: `<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="18" r="3" fill="#ecf0f1"/><path d="M12 15l-5-10h10z" fill="#ecf0f1" opacity="0.8"/></svg>`,
+    shuttle: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L2 12h20L12 2z" fill="#fff" opacity="0.5"/></svg>`
+};
+function spawnSportsIcon() {
+    const iconNames = Object.keys(sportsIcons);
+    const icon = document.createElement("div");
+    icon.className = "sport-icon";
+    icon.innerHTML = sportsIcons[iconNames[Math.floor(Math.random() * iconNames.length)]];
+    icon.style.left = Math.random() * 90 + 5 + "vw";
+    icon.style.animation = `float-up ${15 + Math.random() * 10}s linear forwards`;
+    document.body.appendChild(icon);
+    setTimeout(() => { if(icon.parentNode) icon.remove(); }, 25000);
+}
+setInterval(spawnSportsIcon, 2500);
+</script>
+</body>
+</html>

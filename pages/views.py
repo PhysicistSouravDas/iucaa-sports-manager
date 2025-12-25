@@ -25,3 +25,7 @@ def match(request):
     pdfs_sorted = pdfs_regular + pdfs_unavailable
 
     return render(request, 'pages/match.html', {'pdfs': pdfs_sorted})
+
+def badminton_schedule(request):
+    return render(request, "pages/badminton_schedule.html", {})
+
