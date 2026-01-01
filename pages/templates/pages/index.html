@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=0">
 <title>IUCAA Annual Sports Events 2025–26</title>
 <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
@@ -39,6 +39,7 @@ body {
     height: 100%;
     z-index: 0;
     pointer-events: none;
+    overflow: hidden;
 }
 
 .star {
@@ -382,19 +383,56 @@ body {
         <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/IUCAA_logo.svg/1194px-IUCAA_logo.svg.png" alt="IUCAA Logo">
     </div>
     <div class="title">IUCAA Annual Sports Events 2025–26</div>
-    <div class="subtitle">Today's Fixtures: Dec 22 (Monday)</div>
 
     <div style="margin-bottom: 25px;">
         <a href="/rules/" style="margin-right: 15px; color:#4db8ff; font-size:1rem; text-decoration:none; border-bottom:1px solid rgba(77,184,255,0.5);">
-            Rules & Regulations
+            Rules
         </a>
         <a href="/match/" style="color:#4db8ff; font-size:1rem; text-decoration:none; border-bottom:1px solid rgba(77,184,255,0.5);">
-            Full Schedule
+            Full Schedules
         </a>
     </div>
 
-    <div class="section-header">Carrom</div>
+    <div style="background: #3deb34; color: black; border: 1px solid green; border-radius: 9px; padding:5px; margin-bottom: 5px;">Very Happy New Year!</div>
+    <div class="subtitle">Today's Fixtures: Jan 01 (Thursday)</div>
+    <div class="section-header">Badminton</div>
+
+    <div class="match-table" style="display:none;">NO MATCHES</div> <!-- NO MATCH TEMPLATE -->
     <table class="match-table">
+        <thead>
+            <tr>
+                <th>Time</th>
+                <th>Match</th>
+                <th>Category</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr class="match-row">
+                <td class="time-slot">5:30 - 6:10 PM</td>
+		<td>Avneesh <span style="color:yellow;"></span> <span class="vs-badge">VS</span> Vedant <span style="color:yellow;"></span></td>
+		<td>Kids Boys </td>
+            </tr>
+            <tr class="match-row">
+                <td class="time-slot">6:15 - 6:55 PM</td>
+		<td>Hrudayee <span style="color:yellow;"></span> <span class="vs-badge">VS</span> Radha <span style="color:red;"></span></td>
+		<td>Kids Girls</td>
+            </tr>
+            <tr class="match-row">
+                <td class="time-slot">7:00 - 7:40 PM</td>
+		<td>Arjun Kohok <span style="color:yellow;"></span> <span class="vs-badge">VS</span> Prasanna <span style="color:yellow;"></span></td>
+                <td>Kids Boys</td>
+	    </tr>
+            <tr class="match-row">
+                <td class="time-slot">7:45 - 8:25 PM</td>
+		<td>Harleen Kaur <span style="color:yellow;"></span><span class="vs-badge">VS</span> Harsha K H</span> <span style="color:red;"></td>
+                <td>Women's Singles</td>
+	    </tr>
+        </tbody>
+    </table>
+
+    <div class="section-header">Carrom</div>
+    <div class="match-table">NO MATCHES</div> <!-- NO MATCH TEMPLATE -->
+    <table class="match-table" style="display:none;">
         <thead>
             <tr>
                 <th>Time</th>
@@ -405,23 +443,134 @@ body {
         <tbody>
             <tr class="match-row">
                 <td class="time-slot">6:00 - 6:35 PM</td>
-                <td>Asmi More <span class="vs-badge">VS</span> Biplab Sarkar</td>
-                <td>Jishnu Patra <span class="vs-badge">VS</span> Namita Uppal</td>
+		<td>Sagar Khamgal <span style="color:yellow;"></span> <span class="vs-badge">VS</span> Rani Bhandare <span style="color:red;"></span></td>
+		<td>Sagar Shah <span style="color:yellow;"></span> <span class="vs-badge">VS</span> Prafull Barathe <span style="color:red;"></span></td>
+		<!-- <td>No Match</td> -->
+		<!-- <td>Biplab Sarkar <span class="vs-badge">VS</span> Namita Uppal</td> -->
             </tr>
             <tr class="match-row">
                 <td class="time-slot">6:40 - 7:15 PM</td>
-                <td>Hrudayee/Rahul <span class="vs-badge">VS</span> Nishad/Prashant</td>
-                <td>Kedar Kailas <span class="vs-badge">VS</span> Harshad Laxman</td>
+		<td>Ramesh Karagani <span class="vs-badge">VS</span> Santosh Bhujbal <span style="color:yellow;"></span></td>
+		<td>Shivaraj Kandhasamy <span class="vs-badge">VS</span> Chaitanya Rajarshi <span style="color:yellow;"></span></td>
+		<!--<td>No Match</td>-->
+		<!-- <td>Nishad Prashant <span class="vs-badge">VS</span> Harshad Laxman Sawant</td> -->
             </tr>
-            <tr class="match-row">
+		<!-- <td>Biplab Sarkar <span class="vs-badge">VS</span> Namita Uppal</td> -->
+           <!-- <tr class="match-row">
                 <td class="time-slot">7:20 - 7:55 PM</td>
-                <td>Avneesh Iyer <span class="vs-badge">VS</span> Deepak Kathait</td>
-                <td>Khushi Lalit <span class="vs-badge">VS</span> Shankar Kurmi</td>
-            </tr>
+                <td>Avneesh Iyer <span class="vs-badge">VS</span> Khushi Lalit</td>
+                <td>Deepak Kathait <span class="vs-badge">VS</span> Shankar Kurmi</td>
+	    </tr> -->
         </tbody>
     </table>
 
     <div class="section-header">Table Tennis</div>
+    <div class="match-table">NO MATCHES</div> <!-- NO MATCH TEMPLATE -->
+    <table class="match-table" style="display:none;">
+        <thead>
+            <tr>
+                <th>Time</th>
+                <th>Match</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr class="match-row">
+                <td class="time-slot">06:00 - 06:20 PM</td>
+		<td>Jishnu <span class="vs-badge">VS</span> Swarnim <br><small>(Group A) <span style="color:red;"><span></small></td>
+            </tr>
+            <tr class="match-row">
+                <td class="time-slot">06:30 - 06:50 PM</td>
+                <td>Sudeb <span class="vs-badge">VS</span> Rahul <br><small>(Group B)</small></td>
+            </tr>
+            <tr class="match-row">
+                <td class="time-slot">07:00 - 07:20 PM</td>
+		<td><span style="text-decoration: none;">Shivaraj <span class="vs-badge">VS</span> Jishnu <br><small>(Group A)</span> <span style="color:red"></span></small></td>
+            </tr>
+            <tr class="match-row">
+                <td class="time-slot">07:30 - 07:50 PM</td>
+		<td> <span style="text-decoration: none;">Sourav <span class="vs-badge">VS</span> Khushi <br><small>(Group B)</span> <span style="color:red;"></span></small></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="subtitle" style="text-decoration: underline;">Results: Dec 31 (Wednesday)</div>
+    <!-- past results -->
+    <div class="section-header">Badminton</div>
+
+    <div class="match-table" style="display:none;">NO MATCHES</div> <!-- NO MATCH TEMPLATE -->
+    <table class="match-table">
+        <thead>
+            <tr>
+                <th>Time</th>
+                <th>Match</th>
+                <th>Category</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr class="match-row">
+                <td class="time-slot">5:30 - 6:10 PM</td>
+		<td>Santosh Bhujbal <span style="color:yellow;">(Winner)</span> <span class="vs-badge">VS</span> Cdr Vijay <span style="color:yellow;"></span></td>
+		<td>Adults Male </td>
+            </tr>
+            <tr class="match-row">
+                <td class="time-slot">6:15 - 6:45 PM</td>
+		<td>Anvita Sukale <span style="color:yellow;">(Winner)</span> <span class="vs-badge">VS</span> Hrudayee Gaikwad <span style="color:red;"></span></td>
+		<td>Kids Girls</td>
+            </tr>
+            <tr class="match-row">
+                <td class="time-slot">6:45 - 7:15 PM</td>
+		<td>Rahul G/Harsha <span style="color:yellow;">(Winner)</span> <span class="vs-badge">VS</span> Arjun/Radha <span style="color:yellow;"></span></td>
+                <td>Mixed Doubles</td>
+	    </tr>
+            <tr class="match-row">
+                <td class="time-slot">7:15 - 7:45 PM</td>
+		<td>Prasanna <span style="color:yellow;">(Winner)</span><span class="vs-badge">VS</span> Vedant</span> <span style="color:red;"></td>
+                <td>Kids Boys</td>
+	    </tr>
+            <tr class="match-row">
+                <td class="time-slot">7:45 - 8:25 PM</td>
+		<td>Santosh Bhujbal <span style="color:yellow;">(Winner)</span><span class="vs-badge">VS</span> Shahish Sukale</span> <span style="color:red;"></td>
+                <td>Adults Male</td>
+	    </tr>
+        </tbody>
+    </table>
+
+    <div class="section-header">Carrom</div>
+    <div class="match-table">NO MATCHES</div> <!-- NO MATCH TEMPLATE -->
+    <table class="match-table" style="display:none;">
+        <thead>
+            <tr>
+                <th>Time</th>
+                <th>Board 1</th>
+                <th>Board 2</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr class="match-row">
+                <td class="time-slot">6:00 - 6:35 PM</td>
+		<td>Sagar Khamgal <span style="color:yellow;"></span> <span class="vs-badge">VS</span> Rani Bhandare <span style="color:red;"></span></td>
+		<td>Sagar Shah <span style="color:yellow;"></span> <span class="vs-badge">VS</span> Prafull Barathe <span style="color:red;"></span></td>
+		<!-- <td>No Match</td> -->
+		<!-- <td>Biplab Sarkar <span class="vs-badge">VS</span> Namita Uppal</td> -->
+            </tr>
+            <tr class="match-row">
+                <td class="time-slot">6:40 - 7:15 PM</td>
+		<td>Ramesh Karagani <span class="vs-badge">VS</span> Santosh Bhujbal <span style="color:yellow;"></span></td>
+		<td>Shivaraj Kandhasamy <span class="vs-badge">VS</span> Chaitanya Rajarshi <span style="color:yellow;"></span></td>
+		<!--<td>No Match</td>-->
+		<!-- <td>Nishad Prashant <span class="vs-badge">VS</span> Harshad Laxman Sawant</td> -->
+            </tr>
+		<!-- <td>Biplab Sarkar <span class="vs-badge">VS</span> Namita Uppal</td> -->
+           <!-- <tr class="match-row">
+                <td class="time-slot">7:20 - 7:55 PM</td>
+                <td>Avneesh Iyer <span class="vs-badge">VS</span> Khushi Lalit</td>
+                <td>Deepak Kathait <span class="vs-badge">VS</span> Shankar Kurmi</td>
+	    </tr> -->
+        </tbody>
+    </table>
+
+    <div class="section-header">Table Tennis</div>
+    <div class="match-table" style="display:none;">NO MATCHES</div> <!-- NO MATCH TEMPLATE -->
     <table class="match-table">
         <thead>
             <tr>
@@ -432,22 +581,24 @@ body {
         <tbody>
             <tr class="match-row">
                 <td class="time-slot">06:00 - 06:20 PM</td>
-                <td>Khushi <span class="vs-badge">VS</span> Alok <br><small>(Group B)</small></td>
+		<td>Shreya <span class="vs-badge">VS</span> Jishnu <br><small>(Group A) <span style="color:yellow;">(Winner)<span></small></td>
             </tr>
             <tr class="match-row">
                 <td class="time-slot">06:30 - 06:50 PM</td>
-                <td>Deepak <span class="vs-badge">VS</span> Alok <br><small>(Group B)</small></td>
+                <td>Deepak <span class="vs-badge">VS</span> Biplab <br><small>(Group B)</small> (rescheduled today)</td>
             </tr>
             <tr class="match-row">
                 <td class="time-slot">07:00 - 07:20 PM</td>
-                <td>Apratim <span class="vs-badge">VS</span> Rahul <br><small>(Group A)</small></td>
+		<td><span style="text-decoration: none;">Jishnu <span class="vs-badge">VS</span> Sudeb <br><small>(Group A)</span> <span style="color:red"></span></small></td>
             </tr>
             <tr class="match-row">
                 <td class="time-slot">07:30 - 07:50 PM</td>
-                <td>Swarnim <span class="vs-badge">VS</span> Sudeb <br><small>(Group A)</small></td>
+		<td> <span style="text-decoration: none;">Alok <span style="color:yellow;">(Winner)</span><span class="vs-badge">VS</span> Biplab <br><small>(Group B)</span> <span style="color:red;"></span></small></td>
             </tr>
         </tbody>
     </table>
+
+
 
     <div style="margin-top: 30px; font-size: 0.9rem; color: #888;">
         Event Status: <span id="countdown" style="color: #4db8ff;">Loading...</span>
@@ -470,27 +621,55 @@ body {
 </div>
 
 <script>
-// ---------- COUNTDOWN ----------
-const targetDate = new Date("December 22, 2025 17:00:00").getTime();
+
+// ---------- COUNTDOWN & STATUS (DAILY RECURRING) ----------
 const countdown = document.getElementById("countdown");
 
 function updateTimer() {
-    const now = Date.now();
-    const distance = targetDate - now;
+    const now = new Date();
+    
+    // Set "Today's" Start Time (17:00:00)
+    const startTime = new Date();
+    startTime.setHours(17, 0, 0, 0);
 
-    if (distance <= 0) {
-        countdown.innerHTML = '<span class="live-text">LIVE</span><span class="blink-dot"></span>';
+    // Set "Today's" End Time (20:30:00)
+    const endTime = new Date();
+    endTime.setHours(20, 00, 0, 0);
+
+    const currentTime = now.getTime();
+
+    // 1. AFTER 8:30 PM TODAY: Show concluded message
+    if (currentTime >= endTime.getTime()) {
+        countdown.innerHTML = "Today's Matches Concluded";
+        countdown.style.color = "#cccccc"; 
+        countdown.style.borderColor = "rgba(255, 255, 255, 0.2)";
         return;
     }
 
-    const days = Math.floor(distance / (1000*60*60*24));
+    // 2. BETWEEN 5:00 PM AND 8:30 PM TODAY: Show LIVE
+    if (currentTime >= startTime.getTime()) {
+        countdown.innerHTML = '<span class="live-text">LIVE</span><span class="blink-dot"></span>';
+        countdown.style.color = ""; // Reset color
+        countdown.style.borderColor = ""; // Reset border
+        return;
+    }
+
+    // 3. BEFORE 5:00 PM TODAY: Show Countdown to 5 PM
+    const distance = startTime.getTime() - currentTime;
+
     const hours = Math.floor((distance % (1000*60*60*24)) / (1000*60*60));
     const mins = Math.floor((distance % (1000*60*60)) / (1000*60));
     const secs = Math.floor((distance % (1000*60)) / 1000);
 
     const pad = (n) => n < 10 ? '0' + n : n;
-    countdown.innerHTML = `${days}d : ${pad(hours)}h : ${pad(mins)}m : ${pad(secs)}s`;
+    // Note: 'Days' is removed because it's always the same day
+    countdown.innerHTML = `${pad(hours)}h : ${pad(mins)}m : ${pad(secs)}s`;
+    
+    // Reset styles just in case
+    countdown.style.color = "#4db8ff";
+    countdown.style.borderColor = "rgba(77, 184, 255, 0.2)";
 }
+
 setInterval(updateTimer, 1000);
 updateTimer();
 

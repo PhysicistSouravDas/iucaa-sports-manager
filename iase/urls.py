@@ -21,6 +21,8 @@ from django.conf.urls.static import static
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('pages.urls')),
+    path('coordinator/', include('coordinators.urls')),
+    path('api/', include('scores.urls')),
 ]
 
 if settings.DEBUG:

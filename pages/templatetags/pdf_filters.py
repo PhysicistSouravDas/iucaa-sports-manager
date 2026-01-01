@@ -18,6 +18,8 @@ def human_readable(value):
     value = ' '.join(word.capitalize() for word in value.split())
     if 'unavailable' in value.lower():
         value = "General Rules of Unavailability"
+    elif 'badminton' in value.lower():
+        value = 'Badminton (PDF)'
     else:
         # dirty implementation of having 2 words in case of table tennis
         # else one word
