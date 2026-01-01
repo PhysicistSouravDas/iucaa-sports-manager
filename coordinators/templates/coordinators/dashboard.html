@@ -42,7 +42,7 @@
     /* Container */
     .container { max-width: 800px; margin: 20px auto; padding: 0 15px; }
 
-    /* Sport Selector (For Superusers) */
+    /* Sport Selector */
     .sport-select {
         width: 100%;
         padding: 10px;
@@ -76,7 +76,7 @@
         text-align: center;
     }
     
-    /* Edit Controls */
+    /* Controls */
     .controls {
         background: #252525;
         padding: 10px;
@@ -92,6 +92,13 @@
         border: 1px solid #444;
         color: white;
         border-radius: 4px;
+    }
+    
+    /* Highlight the Winner Box */
+    .winner-select {
+        border: 1px solid #ffd700;
+        color: #ffd700;
+        background: #222;
     }
 
     .btn-save {
@@ -147,11 +154,10 @@
 </div>
 
 <script>
-let currentSport = 'badminton'; // Default
+let currentSport = 'badminton';
 let currentTab = 'today';
 
 async function init() {
-    // 1. Check Auth & Get User Info
     try {
         const res = await fetch('/coordinator/status/');
         const data = await res.json();
@@ -161,11 +167,9 @@ async function init() {
         }
         document.getElementById('user-display').innerText = data.username;
         
-        // Simple logic: If username is 'admin' or 'sourav', show selector
         if (['admin', 'sourav'].includes(data.username)) {
             document.getElementById('sport-selector').style.display = 'block';
         } else {
-            // Mapping username to sport (You can expand this logic)
             if(data.username.includes('badminton')) currentSport = 'badminton';
             else if(data.username.includes('tt')) currentSport = 'tabletennis';
             else if(data.username.includes('carrom')) currentSport = 'carrom';
@@ -184,7 +188,6 @@ function switchTab(tab) {
 }
 
 async function loadMatches() {
-    // If selector is visible, use its value
     const selector = document.getElementById('sport-selector');
     if (selector.style.display !== 'none') {
         currentSport = selector.value;
@@ -195,24 +198,26 @@ async function loadMatches() {
 
     let url = `/coordinator/api/${currentSport}/`;
     
-    // For 'today', we filter in JS to keep API calls simple or add ?date= param
-    // Let's fetch all and filter in JS for admin ease
     try {
         const res = await fetch(url);
         const matches = await res.json();
         
-        // Sort by Time
         matches.sort((a,b) => (a.scheduled_date + a.scheduled_time).localeCompare(b.scheduled_date + b.scheduled_time));
 
         listDiv.innerHTML = "";
         
-        // Filter Today
-        const todayStr = new Date().toISOString().split('T')[0]; // Adjust for TZ if needed
-        // For testing use: const todayStr = "2026-01-02";
+        // Date Filter
+        // Change this for Production: const todayStr = new Date().toISOString().split('T')[0];
+        // Hardcoded for testing with your data:
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        const todayStr = `${year}-${month}-${day}`;
 
         const filtered = matches.filter(m => {
             if (currentTab === 'today') return m.scheduled_date === todayStr;
-            return true; // All
+            return true;
         });
 
         if (filtered.length === 0) {
@@ -231,19 +236,33 @@ async function loadMatches() {
 }
 
 function createMatchCard(m) {
-    // Generate Players Text
-    let p1 = m.player1_name || (m.player1_display ? m.player1_display : "TBD");
-    let p2 = m.player2_name || (m.player2_display ? m.player2_display : "TBD");
-    
-    // Carrom structure is slightly different (player1 vs player1_display)
-    if(currentSport === 'carrom') {
-        p1 = m.player1 ? m.player1_display : (m.player1_name || 'TBD');
-        p2 = m.player2 ? m.player2_display : (m.player2_name || 'TBD');
+    // 1. Get Display Names
+    let p1Name = "TBD";
+    let p2Name = "TBD";
+    let p1Id = null;
+    let p2Id = null;
+
+    if(currentSport === 'carrom' || currentSport === 'chess') {
+        p1Name = m.player1_display || m.player1_name || "TBD";
+        p2Name = m.player2_display || m.player2_name || "TBD";
+        // Get Raw IDs
+        p1Id = m.player1; 
+        p2Id = m.player2; 
+    } else {
+        // Badminton/TT
+        p1Name = m.player1_display || m.player1_name || "TBD";
+        p2Name = m.player2_display || m.player2_name || "TBD";
+        // Get Raw IDs (Usually player1_a is the primary ID for the team in DB logic)
+        p1Id = m.player1_a; 
+        p2Id = m.player2_a;
     }
 
-    // Determine Winner ID for Dropdown
-    const winnerId = m.winner; 
-    
+    // 2. Pre-select Winner Dropdown
+    const currentWinner = m.winner; // This is an ID
+    let option1Sel = currentWinner && currentWinner == p1Id ? "selected" : "";
+    let option2Sel = currentWinner && currentWinner == p2Id ? "selected" : "";
+    let optionNone = !currentWinner ? "selected" : "";
+
     return `
     <div class="match-card">
         <div class="match-info">
@@ -252,18 +271,27 @@ function createMatchCard(m) {
             <span>${m.status.toUpperCase()}</span>
         </div>
         <div class="players">
-            ${p1} <span style="color:#ffcc00">vs</span> ${p2}
+            ${p1Name} <span style="color:#ffcc00">vs</span> ${p2Name}
         </div>
         
         <div class="controls">
             <div class="input-group">
-                <label>Score / Result Details</label>
-                <input type="text" id="score-${m.match_id}" value="${m.score || m.result || ''}" placeholder="e.g. 21-19, 21-15">
+                <label style="color:#ffd700;">Winner</label>
+                <select id="winner-${m.match_id}" class="winner-select">
+                    <option value="" ${optionNone}>-- Select Winner --</option>
+                    ${p1Id ? `<option value="${p1Id}" ${option1Sel}>${p1Name}</option>` : ''}
+                    ${p2Id ? `<option value="${p2Id}" ${option2Sel}>${p2Name}</option>` : ''}
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label>Score (e.g. 21-19, 21-15)</label>
+                <input type="text" id="score-${m.match_id}" value="${m.score || m.result || ''}" placeholder="Score">
             </div>
             
             <div class="input-group">
-                <label>Public Message (e.g. Walkover)</label>
-                <input type="text" id="msg-${m.match_id}" value="${m.message || ''}" placeholder="Optional note">
+                <label>Message (e.g. Walkover)</label>
+                <input type="text" id="msg-${m.match_id}" value="${m.message || ''}" placeholder="Public Note">
             </div>
 
             <button class="btn-save" onclick="submitScore('${m.match_id}')">Update Result</button>
@@ -275,25 +303,14 @@ function createMatchCard(m) {
 async function submitScore(matchId) {
     const scoreVal = document.getElementById(`score-${matchId}`).value;
     const msgVal = document.getElementById(`msg-${matchId}`).value;
+    const winnerVal = document.getElementById(`winner-${matchId}`).value;
     
     const payload = {
         match_id: matchId,
-        score: scoreVal,      // For Badminton/TT
-        result: scoreVal,     // For Chess/Cricket use 'result' key usually, but our API view handles it?
-        message: msgVal
+        score: scoreVal,
+        message: msgVal,
+        winner_id: winnerVal ? winnerVal : null 
     };
-    
-    // Auto-detect winner name from score? No, let's keep it simple for now. 
-    // If score is entered, status becomes completed.
-
-    if(currentSport === 'carrom') {
-        // Carrom doesn't have a 'score' field in your model? 
-        // Wait, CarromMatch model has NO SCORE field in your code above! 
-        // It only has 'winner'.
-        // We might need to rely on 'winner' ID. 
-        // For now, let's assume we just mark it completed.
-        alert("Carrom score update logic needs Winner ID selector. Adding strictly score for now.");
-    }
 
     try {
         const res = await fetch(`/coordinator/api/${currentSport}/submit_score/`, {
@@ -303,8 +320,8 @@ async function submitScore(matchId) {
         });
         
         if(res.ok) {
-            alert("Updated successfully!");
-            loadMatches(); // Refresh
+            // Flash a quick "Saved" indicator or reload
+            loadMatches(); 
         } else {
             alert("Error updating.");
         }

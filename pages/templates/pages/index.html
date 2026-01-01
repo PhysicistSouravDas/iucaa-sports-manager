@@ -612,6 +612,9 @@ const API_BASE = "/api/scores";
 
 function getLocalDates() {
     const now = new Date();
+    // For testing/development, you can uncomment the line below to hardcode a date
+    // const now = new Date("2026-01-02");
+    
     const yesterday = new Date(now);
     yesterday.setDate(now.getDate() - 1);
 
@@ -646,17 +649,35 @@ function formatTime(timeStr) {
     return `${h12}:${dMins} ${suffix}`;
 }
 
+// ---------- PLAYER & RESULT RENDERER ----------
+
 function getPlayerHtml(match, p1, p2) {
+    let p1Content = p1;
+    let p2Content = p2;
     let p1Style = "";
     let p2Style = "";
     let vsBadge = `<span class="vs-badge">VS</span>`;
 
-    // Highlight winner
+    // Logic: Highlight winner and add Trophy Symbol
     if (match.status === 'completed' && match.winner_display) {
-        if (match.winner_display.includes(p1)) p1Style = `color: #ffe600; text-shadow: 0 0 5px rgba(255, 230, 0, 0.6);`;
-        if (match.winner_display.includes(p2)) p2Style = `color: #ffe600; text-shadow: 0 0 5px rgba(255, 230, 0, 0.6);`;
+        const winnerName = match.winner_display;
+        const trophy = ` <span style="font-size:1.1rem;">🏆</span>`;
+        const winStyle = `color: #ffe600; text-shadow: 0 0 10px rgba(255, 230, 0, 0.4); font-weight: bold;`;
+
+        // Check P1
+        if (winnerName.includes(p1) || (match.player1_display && winnerName.includes(match.player1_display))) {
+            p1Style = winStyle;
+            p1Content = `${p1}${trophy}`;
+        }
+        
+        // Check P2
+        if (winnerName.includes(p2) || (match.player2_display && winnerName.includes(match.player2_display))) {
+            p2Style = winStyle;
+            p2Content = `${p2}${trophy}`;
+        }
     }
 
+    // Status Badges
     let statusBadge = "";
     if (match.status === 'live') {
         statusBadge = `<br><span class="blink-dot"></span> <span style="color:#ff3333; font-size:0.7rem; font-weight:bold;">LIVE</span>`;
@@ -664,28 +685,28 @@ function getPlayerHtml(match, p1, p2) {
         statusBadge = `<br><span style="color:#ff9900; font-size:0.7rem;">(Walkover)</span>`;
     }
 
-    // --- FIX: Add Score Display ---
+    // Score Display
     let scoreHtml = "";
     if (match.score) {
-        scoreHtml = `<div style="color: #4db8ff; font-weight:bold; font-size:0.9rem; margin-top:2px;">${match.score}</div>`;
+        scoreHtml = `<div style="color: #4db8ff; font-weight:bold; font-size:0.95rem; margin-top:4px;">${match.score}</div>`;
     }
 
+    // Optional Message
     let messageHtml = match.message ? `<br><small style="color:#ccc; font-style:italic;">${match.message}</small>` : "";
 
     return `
-        <span style="${p1Style}">${p1}</span>
+        <span style="${p1Style}">${p1Content}</span>
         ${vsBadge}
-        <span style="${p2Style}">${p2}</span>
-        ${scoreHtml}   ${statusBadge}
+        <span style="${p2Style}">${p2Content}</span>
+        ${scoreHtml}
+        ${statusBadge}
         ${messageHtml}
     `;
 }
 
 // ---------- DATA LOADERS ----------
 
-// Generic loader for Badminton & TT to reduce code duplication
-// sport: 'badminton' or 'tabletennis'
-// suffix: 'today' or 'results'
+// Generic loader for Badminton & TT
 async function loadStandardSport(sport, dateStr, suffix) {
     try {
         const response = await fetch(`${API_BASE}/${sport}/?date=${dateStr}`);
@@ -695,7 +716,7 @@ async function loadStandardSport(sport, dateStr, suffix) {
         const table = document.getElementById(`${sport === 'tabletennis' ? 'tt' : sport}-table-${suffix}`);
         const empty = document.getElementById(`${sport === 'tabletennis' ? 'tt' : sport}-empty-${suffix}`);
         
-        if(!tbody) return; // Safety check
+        if(!tbody) return; 
 
         tbody.innerHTML = "";
 
@@ -733,6 +754,7 @@ async function loadStandardSport(sport, dateStr, suffix) {
     } catch (e) { console.error(`${sport} Error (${suffix})`, e); }
 }
 
+// Carrom Loader (Board 1 / Board 2 grouping)
 async function loadCarrom(dateStr, suffix) {
     try {
         const response = await fetch(`${API_BASE}/carrom/?date=${dateStr}`);
