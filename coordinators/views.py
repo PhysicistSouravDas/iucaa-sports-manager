@@ -5,6 +5,7 @@ Views for coordinator admin panel:
 """
 from django.contrib.auth import authenticate, login, logout
 from django.http import JsonResponse
+from django.shortcuts import render, redirect
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST, require_GET
 from rest_framework import viewsets
@@ -23,6 +24,7 @@ from scores.models import (
     Player,
     BadmintonMatch,
     TableTennisMatch,
+    CarromMatch,
     ChessMatch,
     CricketTeam,
     CricketMatch,
@@ -33,6 +35,7 @@ from scores.serializers import (
     PlayerSerializer,
     BadmintonMatchSerializer,
     TableTennisMatchSerializer,
+    CarromMatchSerializer,
     ChessMatchSerializer,
     CricketTeamSerializer,
     CricketMatchSerializer,
@@ -40,6 +43,19 @@ from scores.serializers import (
     MarathonEventSerializer,
 )
 
+# ----------------- HTML PAGE VIEWS -----------------
+
+def login_page(request):
+    """Renders the login HTML page."""
+    if request.user.is_authenticated:
+        return redirect('coordinator-dashboard')
+    return render(request, 'coordinators/login.html')
+
+def dashboard_page(request):
+    """Renders the main dashboard HTML page."""
+    if not request.user.is_authenticated:
+        return redirect('coordinator-login-page')
+    return render(request, 'coordinators/dashboard.html')
 
 # ----------------- Auth views (session-based) -----------------
 
@@ -115,11 +131,14 @@ class CoordinatorBadmintonViewSet(viewsets.ModelViewSet):
             return JsonResponse({'error': 'Match not found'}, status=404)
 
         score = data.get('score', '').strip()
+        message = data.get('message', '').strip()
         winner_id = data.get('winner_id')
         winner_name = data.get('winner_name', '')
 
         if score:
             match.score = score
+        if message:
+            match.message = message
         if winner_id:
             try:
                 match.winner = Player.objects.get(id=winner_id)
@@ -161,11 +180,14 @@ class CoordinatorTableTennisViewSet(viewsets.ModelViewSet):
             return JsonResponse({'error': 'Match not found'}, status=404)
 
         score = data.get('score', '').strip()
+        message = data.get('message', '').strip()
         winner_id = data.get('winner_id')
         winner_name = data.get('winner_name', '')
 
         if score:
             match.score = score
+        if message:
+            match.message = message
         if winner_id:
             try:
                 match.winner = Player.objects.get(id=winner_id)
@@ -182,6 +204,37 @@ class CoordinatorTableTennisViewSet(viewsets.ModelViewSet):
         match.save()
         serializer = self.get_serializer(match)
         return JsonResponse(serializer.data, safe=False)
+
+class CoordinatorCarromViewSet(viewsets.ModelViewSet):
+    queryset = CarromMatch.objects.all()
+    serializer_class = CarromMatchSerializer
+    permission_classes = [IsAuthenticated]
+    authentication_classes = [CsrfExemptSessionAuthentication]
+
+    @action(detail=False, methods=['post'])
+    def submit_score(self, request):
+        data = request.data
+        match_id = data.get('match_id')
+        try:
+            match = CarromMatch.objects.get(match_id=match_id)
+        except CarromMatch.DoesNotExist:
+            return JsonResponse({'error': 'Match not found'}, status=404)
+
+        # Carrom usually doesn't have a 'score' like 21-10, but we can save it in 'message' 
+        # or if you added a score field to the model, save it there.
+        # For now, let's save the message.
+        
+        if 'message' in data:
+            match.message = data.get('message', '').strip()
+
+        # For Carrom, we might just mark completed manually or via message
+        if data.get('mark_completed'):
+            match.status = 'completed'
+        elif match.message and 'won' in match.message.lower():
+             match.status = 'completed'
+
+        match.save()
+        return JsonResponse(self.get_serializer(match).data)
 
 
 class CoordinatorChessViewSet(viewsets.ModelViewSet):

@@ -1,0 +1,108 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coordinator Login | IUCAA Sports</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+    /* Reuse your main CSS variables/styles */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+        background: radial-gradient(circle at bottom center, #1a1a2e 0%, #000000 100%);
+        color: #f1f1f1;
+        font-family: "Poppins", sans-serif;
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .login-card {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(16px);
+        padding: 40px;
+        border-radius: 20px;
+        border: 1px solid rgba(255,255,255,0.1);
+        width: 100%;
+        max-width: 400px;
+        text-align: center;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    h2 { margin-bottom: 20px; color: #4db8ff; }
+    input {
+        width: 100%;
+        padding: 12px;
+        margin-bottom: 15px;
+        background: rgba(0,0,0,0.3);
+        border: 1px solid rgba(255,255,255,0.2);
+        color: white;
+        border-radius: 8px;
+        font-size: 1rem;
+        outline: none;
+    }
+    input:focus { border-color: #4db8ff; }
+    button {
+        width: 100%;
+        padding: 12px;
+        background: #4db8ff;
+        border: none;
+        border-radius: 8px;
+        color: #000;
+        font-weight: bold;
+        cursor: pointer;
+        font-size: 1rem;
+        transition: 0.3s;
+    }
+    button:hover { background: #80cfff; }
+    .error { color: #ff3333; margin-top: 10px; font-size: 0.9rem; display: none; }
+</style>
+</head>
+<body>
+
+<div class="login-card">
+    <h2>Coordinator Access</h2>
+    <form id="loginForm">
+        <input type="text" id="username" placeholder="Username" required autocomplete="off">
+        <input type="password" id="password" placeholder="Password" required>
+        <button type="submit" id="btn-login">Login</button>
+        <div class="error" id="error-msg">Invalid Credentials</div>
+    </form>
+</div>
+
+<script>
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('btn-login');
+    const err = document.getElementById('error-msg');
+    
+    btn.innerText = "Checking...";
+    btn.disabled = true;
+    err.style.display = "none";
+
+    const username = document.getElementById('username').value;
+    const password = document.getElementById('password').value;
+
+    try {
+        const res = await fetch('/coordinator/login/', {
+            method: 'POST',
+            body: JSON.stringify({ username, password })
+        });
+        
+        if (res.ok) {
+            window.location.href = "/coordinator/"; // Redirect to Dashboard
+        } else {
+            err.style.display = "block";
+            btn.innerText = "Login";
+            btn.disabled = false;
+        }
+    } catch (error) {
+        console.error(error);
+        err.innerText = "Connection Error";
+        err.style.display = "block";
+    }
+});
+</script>
+
+</body>
+</html>

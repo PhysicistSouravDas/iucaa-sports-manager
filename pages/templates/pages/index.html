@@ -664,13 +664,19 @@ function getPlayerHtml(match, p1, p2) {
         statusBadge = `<br><span style="color:#ff9900; font-size:0.7rem;">(Walkover)</span>`;
     }
 
-    let messageHtml = match.message ? `<br><small style="color:#ccc;">${match.message}</small>` : "";
+    // --- FIX: Add Score Display ---
+    let scoreHtml = "";
+    if (match.score) {
+        scoreHtml = `<div style="color: #4db8ff; font-weight:bold; font-size:0.9rem; margin-top:2px;">${match.score}</div>`;
+    }
+
+    let messageHtml = match.message ? `<br><small style="color:#ccc; font-style:italic;">${match.message}</small>` : "";
 
     return `
         <span style="${p1Style}">${p1}</span>
         ${vsBadge}
         <span style="${p2Style}">${p2}</span>
-        ${statusBadge}
+        ${scoreHtml}   ${statusBadge}
         ${messageHtml}
     `;
 }
