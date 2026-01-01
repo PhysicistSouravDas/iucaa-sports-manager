@@ -385,220 +385,70 @@ body {
     <div class="title">IUCAA Annual Sports Events 2025–26</div>
 
     <div style="margin-bottom: 25px;">
-        <a href="/rules/" style="margin-right: 15px; color:#4db8ff; font-size:1rem; text-decoration:none; border-bottom:1px solid rgba(77,184,255,0.5);">
-            Rules
-        </a>
-        <a href="/match/" style="color:#4db8ff; font-size:1rem; text-decoration:none; border-bottom:1px solid rgba(77,184,255,0.5);">
-            Full Schedules
-        </a>
+        <a href="/rules/" style="margin-right: 15px; color:#4db8ff; font-size:1rem; text-decoration:none; border-bottom:1px solid rgba(77,184,255,0.5);">Rules</a>
+        <a href="/match/" style="color:#4db8ff; font-size:1rem; text-decoration:none; border-bottom:1px solid rgba(77,184,255,0.5);">Full Schedules</a>
     </div>
 
     <div style="background: #3deb34; color: black; border: 1px solid green; border-radius: 9px; padding:5px; margin-bottom: 5px;">Very Happy New Year!</div>
-    <div class="subtitle">Today's Fixtures: Jan 01 (Thursday)</div>
-    <div class="section-header">Badminton</div>
 
-    <div class="match-table" style="display:none;">NO MATCHES</div> <!-- NO MATCH TEMPLATE -->
-    <table class="match-table">
+    <div class="subtitle" id="header-date-today">Loading Date...</div>
+
+    <div class="section-header">Badminton</div>
+    <div id="badminton-empty-today" class="match-table" style="display:none;">NO MATCHES SCHEDULED</div>
+    <table class="match-table" id="badminton-table-today">
         <thead>
-            <tr>
-                <th>Time</th>
-                <th>Match</th>
-                <th>Category</th>
-            </tr>
+            <tr><th>Time</th><th>Match</th><th>Category</th></tr>
         </thead>
-        <tbody>
-            <tr class="match-row">
-                <td class="time-slot">5:30 - 6:10 PM</td>
-		<td>Avneesh <span style="color:yellow;"></span> <span class="vs-badge">VS</span> Vedant <span style="color:yellow;"></span></td>
-		<td>Kids Boys </td>
-            </tr>
-            <tr class="match-row">
-                <td class="time-slot">6:15 - 6:55 PM</td>
-		<td>Hrudayee <span style="color:yellow;"></span> <span class="vs-badge">VS</span> Radha <span style="color:red;"></span></td>
-		<td>Kids Girls</td>
-            </tr>
-            <tr class="match-row">
-                <td class="time-slot">7:00 - 7:40 PM</td>
-		<td>Arjun Kohok <span style="color:yellow;"></span> <span class="vs-badge">VS</span> Prasanna <span style="color:yellow;"></span></td>
-                <td>Kids Boys</td>
-	    </tr>
-            <tr class="match-row">
-                <td class="time-slot">7:45 - 8:25 PM</td>
-		<td>Harleen Kaur <span style="color:yellow;"></span><span class="vs-badge">VS</span> Harsha K H</span> <span style="color:red;"></td>
-                <td>Women's Singles</td>
-	    </tr>
-        </tbody>
+        <tbody id="badminton-rows-today"></tbody>
     </table>
 
     <div class="section-header">Carrom</div>
-    <div class="match-table">NO MATCHES</div> <!-- NO MATCH TEMPLATE -->
-    <table class="match-table" style="display:none;">
+    <div id="carrom-empty-today" class="match-table" style="display:none;">NO MATCHES SCHEDULED</div>
+    <table class="match-table" id="carrom-table-today">
         <thead>
-            <tr>
-                <th>Time</th>
-                <th>Board 1</th>
-                <th>Board 2</th>
-            </tr>
+            <tr><th>Time</th><th>Board 1</th><th>Board 2</th></tr>
         </thead>
-        <tbody>
-            <tr class="match-row">
-                <td class="time-slot">6:00 - 6:35 PM</td>
-		<td>Sagar Khamgal <span style="color:yellow;"></span> <span class="vs-badge">VS</span> Rani Bhandare <span style="color:red;"></span></td>
-		<td>Sagar Shah <span style="color:yellow;"></span> <span class="vs-badge">VS</span> Prafull Barathe <span style="color:red;"></span></td>
-		<!-- <td>No Match</td> -->
-		<!-- <td>Biplab Sarkar <span class="vs-badge">VS</span> Namita Uppal</td> -->
-            </tr>
-            <tr class="match-row">
-                <td class="time-slot">6:40 - 7:15 PM</td>
-		<td>Ramesh Karagani <span class="vs-badge">VS</span> Santosh Bhujbal <span style="color:yellow;"></span></td>
-		<td>Shivaraj Kandhasamy <span class="vs-badge">VS</span> Chaitanya Rajarshi <span style="color:yellow;"></span></td>
-		<!--<td>No Match</td>-->
-		<!-- <td>Nishad Prashant <span class="vs-badge">VS</span> Harshad Laxman Sawant</td> -->
-            </tr>
-		<!-- <td>Biplab Sarkar <span class="vs-badge">VS</span> Namita Uppal</td> -->
-           <!-- <tr class="match-row">
-                <td class="time-slot">7:20 - 7:55 PM</td>
-                <td>Avneesh Iyer <span class="vs-badge">VS</span> Khushi Lalit</td>
-                <td>Deepak Kathait <span class="vs-badge">VS</span> Shankar Kurmi</td>
-	    </tr> -->
-        </tbody>
+        <tbody id="carrom-rows-today"></tbody>
     </table>
 
     <div class="section-header">Table Tennis</div>
-    <div class="match-table">NO MATCHES</div> <!-- NO MATCH TEMPLATE -->
-    <table class="match-table" style="display:none;">
+    <div id="tt-empty-today" class="match-table" style="display:none;">NO MATCHES SCHEDULED</div>
+    <table class="match-table" id="tt-table-today">
         <thead>
-            <tr>
-                <th>Time</th>
-                <th>Match</th>
-            </tr>
+            <tr><th>Time</th><th>Match</th></tr>
         </thead>
-        <tbody>
-            <tr class="match-row">
-                <td class="time-slot">06:00 - 06:20 PM</td>
-		<td>Jishnu <span class="vs-badge">VS</span> Swarnim <br><small>(Group A) <span style="color:red;"><span></small></td>
-            </tr>
-            <tr class="match-row">
-                <td class="time-slot">06:30 - 06:50 PM</td>
-                <td>Sudeb <span class="vs-badge">VS</span> Rahul <br><small>(Group B)</small></td>
-            </tr>
-            <tr class="match-row">
-                <td class="time-slot">07:00 - 07:20 PM</td>
-		<td><span style="text-decoration: none;">Shivaraj <span class="vs-badge">VS</span> Jishnu <br><small>(Group A)</span> <span style="color:red"></span></small></td>
-            </tr>
-            <tr class="match-row">
-                <td class="time-slot">07:30 - 07:50 PM</td>
-		<td> <span style="text-decoration: none;">Sourav <span class="vs-badge">VS</span> Khushi <br><small>(Group B)</span> <span style="color:red;"></span></small></td>
-            </tr>
-        </tbody>
+        <tbody id="tt-rows-today"></tbody>
     </table>
 
-    <div class="subtitle" style="text-decoration: underline;">Results: Dec 31 (Wednesday)</div>
-    <!-- past results -->
-    <div class="section-header">Badminton</div>
 
-    <div class="match-table" style="display:none;">NO MATCHES</div> <!-- NO MATCH TEMPLATE -->
-    <table class="match-table">
+    <div class="subtitle" style="text-decoration: underline; margin-top: 40px;" id="header-date-results">Loading Date...</div>
+
+    <div class="section-header">Badminton</div>
+    <div id="badminton-empty-results" class="match-table" style="display:none;">NO RESULTS</div>
+    <table class="match-table" id="badminton-table-results">
         <thead>
-            <tr>
-                <th>Time</th>
-                <th>Match</th>
-                <th>Category</th>
-            </tr>
+            <tr><th>Time</th><th>Match</th><th>Category</th></tr>
         </thead>
-        <tbody>
-            <tr class="match-row">
-                <td class="time-slot">5:30 - 6:10 PM</td>
-		<td>Santosh Bhujbal <span style="color:yellow;">(Winner)</span> <span class="vs-badge">VS</span> Cdr Vijay <span style="color:yellow;"></span></td>
-		<td>Adults Male </td>
-            </tr>
-            <tr class="match-row">
-                <td class="time-slot">6:15 - 6:45 PM</td>
-		<td>Anvita Sukale <span style="color:yellow;">(Winner)</span> <span class="vs-badge">VS</span> Hrudayee Gaikwad <span style="color:red;"></span></td>
-		<td>Kids Girls</td>
-            </tr>
-            <tr class="match-row">
-                <td class="time-slot">6:45 - 7:15 PM</td>
-		<td>Rahul G/Harsha <span style="color:yellow;">(Winner)</span> <span class="vs-badge">VS</span> Arjun/Radha <span style="color:yellow;"></span></td>
-                <td>Mixed Doubles</td>
-	    </tr>
-            <tr class="match-row">
-                <td class="time-slot">7:15 - 7:45 PM</td>
-		<td>Prasanna <span style="color:yellow;">(Winner)</span><span class="vs-badge">VS</span> Vedant</span> <span style="color:red;"></td>
-                <td>Kids Boys</td>
-	    </tr>
-            <tr class="match-row">
-                <td class="time-slot">7:45 - 8:25 PM</td>
-		<td>Santosh Bhujbal <span style="color:yellow;">(Winner)</span><span class="vs-badge">VS</span> Shahish Sukale</span> <span style="color:red;"></td>
-                <td>Adults Male</td>
-	    </tr>
-        </tbody>
+        <tbody id="badminton-rows-results"></tbody>
     </table>
 
     <div class="section-header">Carrom</div>
-    <div class="match-table">NO MATCHES</div> <!-- NO MATCH TEMPLATE -->
-    <table class="match-table" style="display:none;">
+    <div id="carrom-empty-results" class="match-table" style="display:none;">NO RESULTS</div>
+    <table class="match-table" id="carrom-table-results">
         <thead>
-            <tr>
-                <th>Time</th>
-                <th>Board 1</th>
-                <th>Board 2</th>
-            </tr>
+            <tr><th>Time</th><th>Board 1</th><th>Board 2</th></tr>
         </thead>
-        <tbody>
-            <tr class="match-row">
-                <td class="time-slot">6:00 - 6:35 PM</td>
-		<td>Sagar Khamgal <span style="color:yellow;"></span> <span class="vs-badge">VS</span> Rani Bhandare <span style="color:red;"></span></td>
-		<td>Sagar Shah <span style="color:yellow;"></span> <span class="vs-badge">VS</span> Prafull Barathe <span style="color:red;"></span></td>
-		<!-- <td>No Match</td> -->
-		<!-- <td>Biplab Sarkar <span class="vs-badge">VS</span> Namita Uppal</td> -->
-            </tr>
-            <tr class="match-row">
-                <td class="time-slot">6:40 - 7:15 PM</td>
-		<td>Ramesh Karagani <span class="vs-badge">VS</span> Santosh Bhujbal <span style="color:yellow;"></span></td>
-		<td>Shivaraj Kandhasamy <span class="vs-badge">VS</span> Chaitanya Rajarshi <span style="color:yellow;"></span></td>
-		<!--<td>No Match</td>-->
-		<!-- <td>Nishad Prashant <span class="vs-badge">VS</span> Harshad Laxman Sawant</td> -->
-            </tr>
-		<!-- <td>Biplab Sarkar <span class="vs-badge">VS</span> Namita Uppal</td> -->
-           <!-- <tr class="match-row">
-                <td class="time-slot">7:20 - 7:55 PM</td>
-                <td>Avneesh Iyer <span class="vs-badge">VS</span> Khushi Lalit</td>
-                <td>Deepak Kathait <span class="vs-badge">VS</span> Shankar Kurmi</td>
-	    </tr> -->
-        </tbody>
+        <tbody id="carrom-rows-results"></tbody>
     </table>
 
     <div class="section-header">Table Tennis</div>
-    <div class="match-table" style="display:none;">NO MATCHES</div> <!-- NO MATCH TEMPLATE -->
-    <table class="match-table">
+    <div id="tt-empty-results" class="match-table" style="display:none;">NO RESULTS</div>
+    <table class="match-table" id="tt-table-results">
         <thead>
-            <tr>
-                <th>Time</th>
-                <th>Match</th>
-            </tr>
+            <tr><th>Time</th><th>Match</th></tr>
         </thead>
-        <tbody>
-            <tr class="match-row">
-                <td class="time-slot">06:00 - 06:20 PM</td>
-		<td>Shreya <span class="vs-badge">VS</span> Jishnu <br><small>(Group A) <span style="color:yellow;">(Winner)<span></small></td>
-            </tr>
-            <tr class="match-row">
-                <td class="time-slot">06:30 - 06:50 PM</td>
-                <td>Deepak <span class="vs-badge">VS</span> Biplab <br><small>(Group B)</small> (rescheduled today)</td>
-            </tr>
-            <tr class="match-row">
-                <td class="time-slot">07:00 - 07:20 PM</td>
-		<td><span style="text-decoration: none;">Jishnu <span class="vs-badge">VS</span> Sudeb <br><small>(Group A)</span> <span style="color:red"></span></small></td>
-            </tr>
-            <tr class="match-row">
-                <td class="time-slot">07:30 - 07:50 PM</td>
-		<td> <span style="text-decoration: none;">Alok <span style="color:yellow;">(Winner)</span><span class="vs-badge">VS</span> Biplab <br><small>(Group B)</span> <span style="color:red;"></span></small></td>
-            </tr>
-        </tbody>
+        <tbody id="tt-rows-results"></tbody>
     </table>
-
-
 
     <div style="margin-top: 30px; font-size: 0.9rem; color: #888;">
         Event Status: <span id="countdown" style="color: #4db8ff;">Loading...</span>
@@ -754,6 +604,198 @@ function spawnSportsIcon() {
 
 setInterval(spawnSportsIcon, 2500);
 
+</script>
+<script>
+const API_BASE = "/api/scores";
+
+// ---------- DATE HELPERS ----------
+
+function getLocalDates() {
+    const now = new Date();
+    const yesterday = new Date(now);
+    yesterday.setDate(now.getDate() - 1);
+
+    return {
+        todayObj: now,
+        yesterdayObj: yesterday,
+        todayStr: formatDateISO(now),
+        yesterdayStr: formatDateISO(yesterday)
+    };
+}
+
+// Returns YYYY-MM-DD for API
+function formatDateISO(dateObj) {
+    const year = dateObj.getFullYear();
+    const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+    const day = String(dateObj.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+}
+
+// Returns "Jan 02 (Friday)" for Header
+function formatDateHeader(dateObj) {
+    const options = { month: 'short', day: '2-digit', weekday: 'long' };
+    return dateObj.toLocaleDateString('en-US', options);
+}
+
+function formatTime(timeStr) {
+    if(!timeStr) return "";
+    const [dHours, dMins] = timeStr.split(':');
+    const h = parseInt(dHours);
+    const suffix = h >= 12 ? 'PM' : 'AM';
+    const h12 = h % 12 || 12;
+    return `${h12}:${dMins} ${suffix}`;
+}
+
+function getPlayerHtml(match, p1, p2) {
+    let p1Style = "";
+    let p2Style = "";
+    let vsBadge = `<span class="vs-badge">VS</span>`;
+
+    // Highlight winner
+    if (match.status === 'completed' && match.winner_display) {
+        if (match.winner_display.includes(p1)) p1Style = `color: #ffe600; text-shadow: 0 0 5px rgba(255, 230, 0, 0.6);`;
+        if (match.winner_display.includes(p2)) p2Style = `color: #ffe600; text-shadow: 0 0 5px rgba(255, 230, 0, 0.6);`;
+    }
+
+    let statusBadge = "";
+    if (match.status === 'live') {
+        statusBadge = `<br><span class="blink-dot"></span> <span style="color:#ff3333; font-size:0.7rem; font-weight:bold;">LIVE</span>`;
+    } else if (match.status === 'walkover') {
+        statusBadge = `<br><span style="color:#ff9900; font-size:0.7rem;">(Walkover)</span>`;
+    }
+
+    let messageHtml = match.message ? `<br><small style="color:#ccc;">${match.message}</small>` : "";
+
+    return `
+        <span style="${p1Style}">${p1}</span>
+        ${vsBadge}
+        <span style="${p2Style}">${p2}</span>
+        ${statusBadge}
+        ${messageHtml}
+    `;
+}
+
+// ---------- DATA LOADERS ----------
+
+// Generic loader for Badminton & TT to reduce code duplication
+// sport: 'badminton' or 'tabletennis'
+// suffix: 'today' or 'results'
+async function loadStandardSport(sport, dateStr, suffix) {
+    try {
+        const response = await fetch(`${API_BASE}/${sport}/?date=${dateStr}`);
+        const matches = await response.json();
+        
+        const tbody = document.getElementById(`${sport === 'tabletennis' ? 'tt' : sport}-rows-${suffix}`);
+        const table = document.getElementById(`${sport === 'tabletennis' ? 'tt' : sport}-table-${suffix}`);
+        const empty = document.getElementById(`${sport === 'tabletennis' ? 'tt' : sport}-empty-${suffix}`);
+        
+        if(!tbody) return; // Safety check
+
+        tbody.innerHTML = "";
+
+        if (matches.length === 0) {
+            table.style.display = "none";
+            empty.style.display = "block";
+            return;
+        }
+
+        table.style.display = "table";
+        empty.style.display = "none";
+
+        matches.forEach(match => {
+            const playersHtml = getPlayerHtml(match, match.player1_display, match.player2_display);
+            let extraInfo = "";
+            
+            // Badminton specific columns
+            if (sport === 'badminton') {
+                extraInfo = `
+                    <td>
+                        ${match.category_display}
+                        ${match.group ? `<br><small style="color:#aaa;">(${match.group})</small>` : ''}
+                        ${match.round && match.round !== 'league' ? `<br><small style="color:#4db8ff;">${match.round.toUpperCase()}</small>` : ''}
+                    </td>`;
+            }
+
+            const row = `
+                <tr class="match-row">
+                    <td class="time-slot">${formatTime(match.scheduled_time)}</td>
+                    <td>${playersHtml}</td>
+                    ${extraInfo}
+                </tr>`;
+            tbody.innerHTML += row;
+        });
+    } catch (e) { console.error(`${sport} Error (${suffix})`, e); }
+}
+
+async function loadCarrom(dateStr, suffix) {
+    try {
+        const response = await fetch(`${API_BASE}/carrom/?date=${dateStr}`);
+        const matches = await response.json();
+        
+        const tbody = document.getElementById(`carrom-rows-${suffix}`);
+        const table = document.getElementById(`carrom-table-${suffix}`);
+        const empty = document.getElementById(`carrom-empty-${suffix}`);
+        
+        if(!tbody) return;
+
+        tbody.innerHTML = "";
+
+        if (matches.length === 0) {
+            table.style.display = "none";
+            empty.style.display = "block";
+            return;
+        }
+        table.style.display = "table";
+        empty.style.display = "none";
+
+        const timeGroups = {};
+        matches.forEach(m => {
+            if (!timeGroups[m.scheduled_time]) timeGroups[m.scheduled_time] = { b1: null, b2: null };
+            if (m.board_number === 1) timeGroups[m.scheduled_time].b1 = m;
+            else timeGroups[m.scheduled_time].b2 = m;
+        });
+
+        Object.keys(timeGroups).sort().forEach(timeKey => {
+            const group = timeGroups[timeKey];
+            const b1Html = group.b1 ? getPlayerHtml(group.b1, group.b1.player1_display, group.b1.player2_display) : "No Match";
+            const b2Html = group.b2 ? getPlayerHtml(group.b2, group.b2.player1_display, group.b2.player2_display) : "No Match";
+            
+            const row = `
+                <tr class="match-row">
+                    <td class="time-slot">${formatTime(timeKey)}</td>
+                    <td>${b1Html}</td>
+                    <td>${b2Html}</td>
+                </tr>`;
+            tbody.innerHTML += row;
+        });
+
+    } catch (e) { console.error(`Carrom Error (${suffix})`, e); }
+}
+
+// ---------- MAIN INIT ----------
+
+function refreshAll() {
+    const dates = getLocalDates();
+
+    // 1. Update Headers
+    document.getElementById("header-date-today").innerText = `Today's Fixtures: ${formatDateHeader(dates.todayObj)}`;
+    document.getElementById("header-date-results").innerText = `Results: ${formatDateHeader(dates.yesterdayObj)}`;
+
+    // 2. Load Today
+    loadStandardSport('badminton', dates.todayStr, 'today');
+    loadStandardSport('tabletennis', dates.todayStr, 'today');
+    loadCarrom(dates.todayStr, 'today');
+
+    // 3. Load Results (Yesterday)
+    loadStandardSport('badminton', dates.yesterdayStr, 'results');
+    loadStandardSport('tabletennis', dates.yesterdayStr, 'results');
+    loadCarrom(dates.yesterdayStr, 'results');
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    refreshAll();
+    setInterval(refreshAll, 30000); // Auto-refresh every 30s
+});
 </script>
 </body>
 </html>
