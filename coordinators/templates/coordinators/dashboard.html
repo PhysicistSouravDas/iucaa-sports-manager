@@ -166,14 +166,51 @@ async function init() {
             return;
         }
         document.getElementById('user-display').innerText = data.username;
-        
-        if (['admin', 'sourav'].includes(data.username)) {
-            document.getElementById('sport-selector').style.display = 'block';
-        } else {
-            if(data.username.includes('badminton')) currentSport = 'badminton';
-            else if(data.username.includes('tt')) currentSport = 'tabletennis';
-            else if(data.username.includes('carrom')) currentSport = 'carrom';
-        }
+
+	const selector = document.getElementById('sport-selector');
+	const allowed = data.allowed_sports || [];
+
+	// 1. if no sports assigned (and not superuser)
+	if (allowed.length === 0) {
+	    alert("No sports assigned to your account. Please contact this website's maintainer.");
+	    return;
+	}
+
+	// 2. else, filter the dropdown options
+	// we hide options that are NOT in the allowed list
+	let firstAllowed = null;
+	for (let i = 0; i < selector.options.length; i++) {
+	    const opt = selector.options[i];
+	    if (allowed.includes(opt.value)) {
+	        opt.style.display = 'block'; // show
+		if (!firstAllowed) firstAllowed = opt.value;
+	    } else {
+	        opt.style.display = 'none'; //hide
+	    }
+	}
+
+	// logic: one vs many
+	if (allowed.length === 1) {
+	    // only one sport? auto-select and hide dropdown
+	    selector.value = firstAllowed;
+	    selector.style.display = 'none'; // hide selector
+	    currentSport = firstAllowed;
+
+	    // show sport name in header instead of username
+	    document.getElementById('user-display').innerText = `${firstAllowed.toUpperCase()} Coordinator (${data.username})`;
+	} else {
+	    // multiple sports? show dropdown, default to first available
+	    selector.value = firstAllowed;
+	    selector.style.display = 'block';
+	    currentSport = firstAllowed;
+	}
+        // if (['admin', 'sourav'].includes(data.username)) {
+        //     document.getElementById('sport-selector').style.display = 'block';
+        // } else {
+        //     if(data.username.includes('badminton')) currentSport = 'badminton';
+        //     else if(data.username.includes('tt')) currentSport = 'tabletennis';
+        //     else if(data.username.includes('carrom')) currentSport = 'carrom';
+        // }
         
         loadMatches();
         

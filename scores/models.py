@@ -6,6 +6,7 @@ Models for IUCAA Sports Portal.
 """
 from django.db import models
 from django.utils import timezone
+from django.contrib.auth.models import User
 
 
 class Sport(models.Model):
@@ -514,4 +515,16 @@ class MarathonEvent(models.Model):
 
     def __str__(self):
         return f'{self.event_id}: {self.name} on {self.scheduled_date}'
+
+# SportsCoordinator Model, which links a User to Multiple Sports
+class SportCoordinator(models.Model):
+    # one user, one profile
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='coordinator_profile')
+
+    # one profile can manage many sports
+    sports = models.ManyToManyField(Sport, related_name='coordinators', blank=True)
+
+    def __str__(self):
+        sport_names = ", ".join([s.code for s in self.sports.all()])
+        return f"{self.user.username} [{sport_names}]"
 

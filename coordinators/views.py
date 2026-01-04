@@ -92,9 +92,42 @@ def coordinator_logout(request):
 
 @require_GET
 def coordinator_status(request):
-    """Check if the current session is authenticated."""
+    """
+    Check if the current session is authenticated
+    and return list of assigned sports.
+    """
     if request.user.is_authenticated:
-        return JsonResponse({'authenticated': True, 'username': request.user.username})
+        response = {
+            'authenticated': True,
+            'username': request.user.username,
+            'is_superuser': request.user.is_superuser,
+            'allowed_sports': []  # list of slugs
+        }
+
+        # mapping DB sport codes to API slugs
+        # ensure these keys match the Sport.code in the database
+        code_map = {
+            'BAD': 'badminton',
+            'TT': 'tabletennis',
+            'CAR': 'carrom',
+            'CRI': 'cricket',
+            'CHE': 'chess',
+            'MAR': 'marathon',
+        }
+
+        # 1. superusers get everything
+        if request.user.is_superuser:
+            response['allowed_sports'] = list(code_map.values())
+
+        # 2. coordinators get their assigned sports
+        elif hasattr(request.user, 'coordinator_profile'):
+            assigned = request.user.coordinator_profile.sports.all()
+            for s in assigned:
+                if s.code in code_map:
+                    response['allowed_sports'].append(code_map[s.code])
+
+        return JsonResponse(response)
+
     return JsonResponse({'authenticated': False})
 
 

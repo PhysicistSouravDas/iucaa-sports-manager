@@ -10,6 +10,7 @@ from .models import (
     CricketMatch,
     MarathonParticipant,
     MarathonEvent,
+    SportCoordinator,
 )
 
 
@@ -167,4 +168,13 @@ class MarathonEventAdmin(admin.ModelAdmin):
     list_display = ['event_id', 'name', 'scheduled_date', 'status']
     list_filter = ['status']
     ordering = ['-scheduled_date']
+
+@admin.register(SportCoordinator)
+class SportCoordinatorAdmin(admin.ModelAdmin):
+    list_display = ['user', 'get_sports']
+    filter_horizontal = ['sports']  # makes selecting multiple sports easier
+
+    def get_sports(self, obj):
+        return ", ".join([s.name for s in obj.sports.all()])
+    get_sports.short_description = 'Assigned Sports'
 
