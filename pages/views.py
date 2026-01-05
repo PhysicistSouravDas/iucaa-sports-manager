@@ -29,3 +29,6 @@ def match(request):
 def badminton_schedule(request):
     return render(request, "pages/badminton_schedule.html", {})
 
+def standings(request):
+    return render(request, "pages/standings.html")
+

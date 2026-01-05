@@ -13,6 +13,7 @@ from .views import (
     CricketMatchViewSet,
     MarathonParticipantViewSet,
     MarathonEventViewSet,
+    badminton_standings,
 )
 
 router = DefaultRouter()
@@ -27,6 +28,8 @@ router.register(r'marathon/participants', MarathonParticipantViewSet, basename='
 router.register(r'marathon', MarathonEventViewSet, basename='marathon')
 
 urlpatterns = [
+    # IMPORTANT: custom paths must come before router.urls
+    path('scores/badminton/standings/', badminton_standings, name='badminton-standings'),
     path('scores/', include(router.urls)),
 ]
 

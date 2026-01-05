@@ -3,7 +3,7 @@ DRF ViewSets for public score retrieval.
 """
 from rest_framework import viewsets
 from rest_framework.permissions import AllowAny
-from rest_framework.decorators import action
+from rest_framework.decorators import action, api_view
 from rest_framework.response import Response
 from django.utils import timezone
 from .models import (
@@ -324,4 +324,112 @@ class MarathonEventViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = MarathonEvent.objects.all()
     serializer_class = MarathonEventSerializer
     permission_classes = [AllowAny]
+
+@api_view(['GET'])
+def badminton_standings(request):
+    """
+    Calculates standings categorized by Event (MS, WS, XD, etc.) and Group.
+    Structure: { "Men Singles": { "Group A": [], "Group B": [] }, ... }
+    """
+    # 1. get all completed league matches
+    # we filter by 'league' round to avoid mixing in Quarter/Semi-finals
+    all_matches = BadmintonMatch.objects.filter(round='league')
+
+    CAT_MAP = {
+        'MS': "Men's Singles (MS)",
+        'WS': "Women's Singles (WS)",
+        'MD': "Men's Doubles (MD)",
+        'WD': "Women's Doubles (WD)",
+        'XD': "Mixed Doubles (XD)",
+        'BS': "Boys' Singles (BS)",
+        'GS': "Girls' Singles (GS)",
+        'VS': "Veterans' Singles (VS)",
+    }
+
+    # Structure: stats['Category Name']['Group Name']['Player Name'] = { ... }
+    stats = {}
+
+    for m in all_matches:
+        # data cleaning
+        raw_group = m.group
+        raw_cat = m.category # e.g., "MS"
+
+        # skipping invalid rows
+        if not raw_group or not raw_cat: continue
+        
+        # clean whitespace
+        g = raw_group.strip()
+
+        # use the Mapping (fallback to raw code if not found)
+        cat = CAT_MAP.get(raw_cat, raw_cat)
+
+        # initialize Dictionary Structure
+        if cat not in stats: stats[cat] = {}
+        if g not in stats[cat]: stats[cat][g] = {}
+
+        # resolve names
+        p1 = "TBD"
+        if m.player1_a:
+            p1 = m.player1_a.name
+            if m.player1_b: p1 += f" & {m.player1_b.name}" # Doubles
+        elif m.player1_name:
+            p1 = m.player1_name
+
+        p2 = "TBD"
+        if m.player2_a:
+            p2 = m.player2_a.name
+            if m.player2_b: p2 += f" & {m.player2_b.name}" # Doubles
+        elif m.player2_name:
+            p2 = m.player2_name
+        
+        if p1 == "TBD" or p2 == "TBD": continue
+
+        # initializing players
+        if p1 not in stats[cat][g]: stats[cat][g][p1] = {'name': p1, 'P': 0, 'W': 0, 'L': 0, 'Pts': 0}
+        if p2 not in stats[cat][g]: stats[cat][g][p2] = {'name': p2, 'P': 0, 'W': 0, 'L': 0, 'Pts': 0}
+
+        # processing of completed matches
+        if m.status == 'completed':
+            stats[cat][g][p1]['P'] += 1
+            stats[cat][g][p2]['P'] += 1
+            
+            is_p1_winner = False
+            is_p2_winner = False
+
+            if m.winner:
+                p1_ids = [x.id for x in [m.player1_a, m.player1_b] if x]
+                p2_ids = [x.id for x in [m.player2_a, m.player2_b] if x]
+                if m.winner.id in p1_ids: is_p1_winner = True
+                elif m.winner.id in p2_ids: is_p2_winner = True
+            else:
+                w_name = m.winner_name or ""
+                if w_name:
+                    if p1 in w_name: is_p1_winner = True
+                    elif p2 in w_name: is_p2_winner = True
+
+            if is_p1_winner:
+                stats[cat][g][p1]['W'] += 1
+                stats[cat][g][p1]['Pts'] += 2
+                stats[cat][g][p2]['L'] += 1
+            elif is_p2_winner:
+                stats[cat][g][p2]['W'] += 1
+                stats[cat][g][p2]['Pts'] += 2
+                stats[cat][g][p1]['L'] += 1
+
+    # format the output
+    # convert dictionaries to sorted lists for JSON
+    final_output = {}
+    
+    # sort categories alphabetically
+    for cat in sorted(stats.keys()):
+        final_output[cat] = {}
+        # sort groups (Group A, Group B...)
+        for grp in sorted(stats[cat].keys()):
+            players_dict = stats[cat][grp]
+            # sort players: points (descending), then wins (descending)
+            # TODO: also account point difference in case of a tie
+            sorted_players = sorted(players_dict.values(), key=lambda x: (-x['Pts'], -x['W']))
+            final_output[cat][grp] = sorted_players
+
+    return Response(final_output)
 

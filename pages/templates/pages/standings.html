@@ -1,0 +1,140 @@
+<!-- standings/points table page -->
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Points Table | IUCAA Sports</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+    body { background: #121212; color: #eee; font-family: "Poppins", sans-serif; padding: 20px; }
+    h1 { text-align: center; color: #4db8ff; margin-bottom: 30px; }
+    
+    .group-container { margin-bottom: 40px; }
+    .group-title { 
+        font-size: 1.2rem; color: #ffd700; border-left: 4px solid #ffd700; 
+        padding-left: 10px; margin-bottom: 10px; 
+    }
+    
+    table { width: 100%; border-collapse: collapse; background: #1e1e1e; border-radius: 8px; overflow: hidden; }
+    th { background: #333; color: #aaa; font-size: 0.8rem; text-align: center; padding: 10px; }
+    th.left { text-align: left; }
+    td { padding: 12px 10px; border-bottom: 1px solid #2a2a2a; text-align: center; font-size: 0.9rem; }
+    td.left { text-align: left; font-weight: 600; color: #fff; }
+    
+    /* Highlight the Points Column */
+    td:last-child { color: #4db8ff; font-weight: bold; background: rgba(77, 184, 255, 0.1); }
+    
+    .loading { text-align: center; color: #666; margin-top: 50px; }
+    .back-btn { display: block; width: fit-content; margin: 0 auto 20px auto; color: #888; text-decoration: none; font-size: 0.9rem; }
+    /* Qualified Row Highlighting */
+    tr.qualified td {
+        background: rgba(40, 167, 69, 0.15); /* Subtle Green */
+        color: #fff;
+        border-top: 1px solid #1e7e34;
+    }
+    /* Add a green left border to make it obvious */
+    tr.qualified td:first-child {
+        border-left: 3px solid #28a745;
+    }
+</style>
+</head>
+<body>
+
+<a href="/" class="back-btn">← Back to Home</a>
+<h1>Badminton Standings</h1>
+
+<div id="standings-container">
+    <div class="loading">Loading tables...</div>
+</div>
+
+<script>
+async function loadStandings() {
+    try {
+        const res = await fetch('/api/scores/badminton/standings/');
+        const data = await res.json();
+        const container = document.getElementById('standings-container');
+        container.innerHTML = "";
+
+        if (Object.keys(data).length === 0) {
+            container.innerHTML = "<div class='loading'>No league matches found.</div>";
+            return;
+        }
+
+        // 1. Loop through Categories (Men Singles, Women Singles, etc.)
+        Object.keys(data).forEach(category => {
+            const groups = data[category];
+            
+            // Create a Section for the Category
+            let categoryHTML = `<h2 style="color:#fff; margin-top:40px; border-bottom:1px solid #333; padding-bottom:10px;">${category}</h2>`;
+            
+            // 2. Loop through Groups inside this Category (Group A, Group B)
+            Object.keys(groups).forEach(groupName => {
+                const players = groups[groupName];
+                
+                let rows = "";
+                players.forEach((p, i) => {
+		    let rowClass = "";
+		    // Check if this is a Junior category (BS or GS)
+		    const isJunior = category.includes('(BS)') || category.includes('(GS)');
+
+		    // Qualification LOGIC
+		    // Case 1: Group A or B --> Top 2 Qualify
+		    if ((groupName === 'A' || groupName === 'B') && i < 2) {
+		        rowClass = "qualified";
+		    }
+		    // Case 2: Round Robin (RR)
+		    else if (groupName === 'RR' || groupName === 'Round Robin') {
+			// Junior (BS/GS) --> Top 2 only
+			if (isJunior && i < 2) rowClass = "qualified";
+			// Other RR (Veterans etc) --> Top 4
+			else if (!isJunior && i < 4) rowClass = "qualified";
+		    }
+
+                    rows += `
+		    <tr class="${rowClass}">
+                        <td class="left">
+			    ${p.name}
+			    ${rowClass ? '<span style="font-size:0.7em; color:#28a745; margin-left:5px;">(Q)</span>' : ''}
+			</td>
+                        <td>${p.P}</td>
+                        <td>${p.W}</td>
+                        <td>${p.L}</td>
+                        <td>${p.Pts}</td>
+                    </tr>`;
+                });
+
+                categoryHTML += `
+                    <div class="group-container">
+                        <div class="group-title">Group ${groupName}</div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th class="left">Player / Team</th>
+                                    <th width="10%">P</th>
+                                    <th width="10%">W</th>
+                                    <th width="10%">L</th>
+                                    <th width="10%">Pts</th>
+                                </tr>
+                            </thead>
+                            <tbody>${rows}</tbody>
+                        </table>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML += categoryHTML;
+        });
+
+    } catch (e) {
+        console.error(e);
+        document.getElementById('standings-container').innerHTML = "Error loading data.";
+    }
+}
+
+loadStandings();
+</script>
+</body>
+</html>
+
