@@ -71,6 +71,9 @@ async function load() {
                     <td style="text-align:center">${p.P}</td>
                     <td style="text-align:center">${p.W}</td>
                     <td style="text-align:center">${p.L}</td>
+		    <td style="text-align:center; color:#ccc; font-size:0.85em;">
+			    ${p.PD > 0 ? '+' + p.PD : p.PD}
+		    </td>
                     <td style="text-align:center; font-weight:bold; color:#4db8ff;">${p.Pts}</td>
                 </tr>`;
             });
@@ -80,11 +83,12 @@ async function load() {
                 <table>
                     <thead>
                         <tr>
-                            <th width="50%">Player</th>
+                            <th width="45%">Player</th>
                             <th width="10%" style="text-align:center">P</th>
                             <th width="10%" style="text-align:center">W</th>
                             <th width="10%" style="text-align:center">L</th>
-                            <th width="10%" style="text-align:center">Pts</th>
+                            <th width="10%" style="text-align:center" title="Points Difference">PD</th>
+			    <th width="15%" style="text-align:center">Pts</th>
                         </tr>
                     </thead>
                     <tbody>${rows}</tbody>

@@ -386,15 +386,30 @@ def badminton_standings(request):
 
         if p1 == "TBD" or p2 == "TBD": continue
 
-        # initializing players
-        if p1 not in stats[cat][g]: stats[cat][g][p1] = {'name': p1, 'P': 0, 'W': 0, 'L': 0, 'Pts': 0}
-        if p2 not in stats[cat][g]: stats[cat][g][p2] = {'name': p2, 'P': 0, 'W': 0, 'L': 0, 'Pts': 0}
+        # initialize the stats with PF, PA, PD (Points For, Points Against, Points Diff)
+        if p1 not in stats[cat][g]:
+            stats[cat][g][p1] = {'name': p1, 'P': 0, 'W': 0, 'L':0, 'Pts': 0, 'PF': 0, 'PA': 0, 'PD': 0}
+        if p2 not in stats[cat][g]:
+            stats[cat][g][p2] = {'name': p2, 'P': 0, 'W': 0, 'L':0, 'Pts': 0, 'PF': 0, 'PA': 0, 'PD': 0}
 
-        # processing of completed matches
+        # process results
         if m.status == 'completed':
             stats[cat][g][p1]['P'] += 1
             stats[cat][g][p2]['P'] += 1
 
+            # calculate points difference
+            # this handles "21-0, 21-0" perfectly if entered in m.score
+            s1, s2 = parse_score_string(m.score)
+
+            stats[cat][g][p1]['PF'] += s1
+            stats[cat][g][p1]['PA'] += s2
+            stats[cat][g][p1]['PD'] += (s1 - s2)
+
+            stats[cat][g][p2]['PF'] += s2
+            stats[cat][g][p2]['PA'] += s1
+            stats[cat][g][p2]['PD'] += (s2 - s1)
+
+            # determine winner
             is_p1_winner = False
             is_p2_winner = False
 
@@ -430,7 +445,7 @@ def badminton_standings(request):
             players_dict = stats[cat][grp]
             # sort players: points (descending), then wins (descending)
             # TODO: also account point difference in case of a tie
-            sorted_players = sorted(players_dict.values(), key=lambda x: (-x['Pts'], -x['W']))
+            sorted_players = sorted(players_dict.values(), key=lambda x: (-x['Pts'], -x['PD'], -x['W']))
             final_output[cat][grp] = sorted_players
 
     return Response(final_output)
@@ -513,14 +528,25 @@ def tabletennis_standings_api(request):
 
         if not p1 or not p2: continue
 
-        # initialize the stats
-        if p1 not in stats[g]: stats[g][p1] = {'name': p1, 'P': 0, 'W': 0, 'L':0, 'Pts': 0}
-        if p2 not in stats[g]: stats[g][p2] = {'name': p2, 'P': 0, 'W': 0, 'L':0, 'Pts': 0}
+        # initialize the stats with PF, PA, PD (Points For, Points Against, Points Diff)
+        if p1 not in stats[g]:
+            stats[g][p1] = {'name': p1, 'P': 0, 'W': 0, 'L':0, 'Pts': 0, 'PF': 0, 'PA': 0, 'PD': 0}
+        if p2 not in stats[g]:
+            stats[g][p2] = {'name': p2, 'P': 0, 'W': 0, 'L':0, 'Pts': 0, 'PF': 0, 'PA': 0, 'PD': 0}
 
         # process results
         if m.status == 'completed':
             stats[g][p1]['P'] += 1
             stats[g][p2]['P'] += 1
+
+            # calculate points difference
+            # this handles "11-0, 11-0" perfectly if entered in m.score
+            s1, s2 = parse_score_string(m.score)
+
+            stats[g][p1]['PF'] += s1
+            stats[g][p1]['PA'] += s2
+            stats[g][p2]['PF'] += s2
+            stats[g][p2]['PA'] += s1
 
             # determine winner
             winner_name = m.winner.name if m.winner else m.winner_name
@@ -538,8 +564,12 @@ def tabletennis_standings_api(request):
     # format for JSON
     final_output = {}
     for grp in sorted(stats.keys()):
-        # sort by points (descending), then wins (descending)
-        final_output[grp] = sorted(stats[grp].values(), key=lambda x: (-x['Pts'], -x['W']))
+        # recompute PD just to be safe
+        for p in stats[grp].values():
+            p['PD'] = p['PF'] - p['PA']
+
+        # sort by points (descending), then points difference (descending), then wins (descending)
+        final_output[grp] = sorted(stats[grp].values(), key=lambda x: (-x['Pts'], -x['PD'], -x['W']))
 
     return Response(final_output)
 
@@ -587,4 +617,30 @@ def carrom_standings_api(request):
 
     return Response(final_output)
 
+# helper function for parsing
+def parse_score_string(score_str):
+    """
+    Parses "21-19, 15-21, 21-10" into total points.
+    Returns (p1_total, p2_total).
+    Assumes format is always "P1_Score - P2_Score".
+    """
+    p1_total = 0
+    p2_total = 0
+    if not score_str:
+        return 0, 0
+
+    # split by comma first (sets)
+    sets = score_str.split(',')
+    for s in sets:
+        # split by hyphen (points)
+        parts = s.split('-')
+        if len(parts) == 2:
+            try:
+                p1_val = int(parts[0].strip())
+                p2_val = int(parts[1].strip())
+                p1_total += p1_val
+                p2_total += p2_val
+            except ValueError:
+                continue
+    return p1_total, p2_total
 
