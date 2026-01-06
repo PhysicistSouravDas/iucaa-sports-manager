@@ -70,14 +70,14 @@ class BadmintonMatchAdmin(admin.ModelAdmin):
 
 @admin.register(TableTennisMatch)
 class TableTennisMatchAdmin(admin.ModelAdmin):
-    list_display = ['match_id', 'category', 'group', 'scheduled_date', 'scheduled_time', 'status', 'get_players', 'message']
-    list_filter = ['category', 'group', 'status', 'scheduled_date']
+    list_display = ['match_id', 'category', 'group', 'round', 'scheduled_date', 'scheduled_time', 'status', 'get_players', 'message']
+    list_filter = ['category', 'group', 'round', 'status', 'scheduled_date']
     search_fields = ['match_id', 'player1_name', 'player2_name']
     ordering = ['scheduled_date', 'scheduled_time']
 
     fieldsets = (
         ('Match Info', {
-            'fields': ('match_id', 'category', 'group', 'status')
+            'fields': ('match_id', 'category', 'group', 'round', 'status')
         }),
         ('Schedule', {
             'fields': ('scheduled_date', 'scheduled_time', 'venue')

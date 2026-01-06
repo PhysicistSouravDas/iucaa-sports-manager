@@ -26,7 +26,27 @@ td { padding: 12px 10px; border-bottom: 1px solid rgba(255,255,255,0.05); }
 tr.qualified td { background: rgba(40, 167, 69, 0.15); color: #fff; border-top: 1px solid #1e7e34; }
 tr.qualified td:first-child { border-left: 3px solid #28a745; }
 
+/* Withdrawn Player Style */
+tr.withdrawn td {
+    color: #999;
+    text-decoration: line-through;
+    background: rgba(255, 50, 50, 0.1);
+}
+
 .q-badge { font-size: 0.7em; color: #28a745; margin-left: 5px; font-weight: bold; }
+.po-badge { 
+    /* Yellow for Playoff */
+    font-size: 0.7em;
+    color: #ffcc00;
+    margin-left: 5px;
+    font-weight: bold;
+}
+.wd-badge {
+    font-size: 0.7em;
+    color: #ff5555;
+    margin-left: 5px;
+    font-weight: bold;
+}
 
 .back-link { text-align: center; margin-top: 20px; }
 .back-link a { color: #4db8ff; text-decoration: none; border-bottom: 1px solid rgba(77,184,255,0.3); }
@@ -61,9 +81,15 @@ async function load() {
 
             let rows = "";
             players.forEach((p, i) => {
-                // HIGHLIGHT TOP 4
-                let rowClass = (i < 4) ? "qualified" : "";
-                let qBadge = (i < 4) ? '<span class="q-badge">(Q)</span>' : '';
+                // // HIGHLIGHT TOP 4
+                // let rowClass = (i < 4) ? "qualified" : "";
+                // let qBadge = (i < 4) ? '<span class="q-badge">(Q)</span>' : '';
+		// USE BACKEND STATUS, NOT HIGHLIGHT TOP 4, BECAUSE OF WITHDRAWN OR TIED PLAYERS
+		let rowClass = p.row_class || "";
+		let qBadge = "";
+		if (p.q_status === "Q") qBadge = '<span class="q-badge">(Q)</span>';
+		else if (p.q_status === "PO") qBadge = '<span class="po-badge">(Playoff)</span>';
+		else if (p.q_status === "WD") qBadge = '<span class="wd-badge">(Withdrawn)</span>';
 
                 rows += `
                 <tr class="${rowClass}">

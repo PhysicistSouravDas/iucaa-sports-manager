@@ -513,7 +513,15 @@ def tabletennis_standings_api(request):
     Win = 2 pts.
     """
     # filter only matches that have a group assigned (League matches)
-    matches = TableTennisMatch.objects.exclude(group__isnull=True).exclude(group__exact='')
+    matches = TableTennisMatch.objects.filter(round='league').exclude(status='cancelled')
+
+    # fetch playoff winners (tie-breaker matches)
+    # we look for matches marked as 'playoff' to resolve ties
+    playoff_qs = TableTennisMatch.objects.filter(round='playoff', status='completed')
+    playoff_winners = []
+    for pm in playoff_qs:
+        if pm.winner: playoff_winners.append(pm.winner.name)
+        elif pm.winner_name: playoff_winners.append(pm.winner_name)
 
     stats = {}
 
@@ -568,8 +576,57 @@ def tabletennis_standings_api(request):
         for p in stats[grp].values():
             p['PD'] = p['PF'] - p['PA']
 
-        # sort by points (descending), then points difference (descending), then wins (descending)
-        final_output[grp] = sorted(stats[grp].values(), key=lambda x: (-x['Pts'], -x['PD'], -x['W']))
+        # sort order:
+        # 1. Points (high to low)
+        # 2. PD (high to low)
+        # 3. Wins (high to low)
+        # 4. playoff winner (if x is in playoff_winners, value is 0, else 1. Low sorts first)
+        sorted_players = sorted(stats[grp].values(), key=lambda x: (-x['Pts'], -x['PD'], -x['W'], 0 if x['name'] in playoff_winners else 1))
+
+        # qualification logic
+        WITHDRAWN_PLAYERS = ['Sudeb', 'Sudeb Ranjan Datta']  # hard-coded names here
+        quota = 4
+
+        # 1. identify valid candidates (indices)
+        candidates = []
+        for i, p in enumerate(sorted_players):
+            p['q_status'] = ""  # default
+            p['row_class'] = ""  # default
+
+            if any(wd in p['name'] for wd in WITHDRAWN_PLAYERS):
+                p['q_status'] = "WD"
+                p['row_class'] = "withdrawn"
+                # skip quota check for withdrawn players
+            else:
+                candidates.append(i)
+
+        # 2. check for boundary tie (rank4 vs rank5)
+        boundary_tie = False
+        if len(candidates) > quota:
+            p4 = sorted_players[candidates[quota-1]]  # 4th valid player
+            p5 = sorted_players[candidates[quota]]  # 5th valid player
+
+            # check if stats are identical and neither is a confirmed playoff winner
+            if (p4['Pts'] == p5['Pts'] and p4['PD'] == p5['PD'] and p4['W'] == p5['W']):
+                is_p4_winner = p4['name'] in playoff_winners
+                is_p5_winner = p5['name'] in playoff_winners
+                if not is_p4_winner and not is_p5_winner:
+                    boundary_tie = True
+
+        # 3. assign status
+        for count, idx in enumerate(candidates):
+            p = sorted_players[idx]
+
+            if count < quota:
+                if count == (quota - 1) and boundary_tie:
+                    p['q_status'] = "PO"  # Playoff Pending
+                else:
+                    p['q_status'] = "Q"
+                    p['row_class'] = "qualified"
+            elif count == quota and boundary_tie:
+                p['q_status'] = "PO"
+
+        final_output[grp] = sorted_players
 
     return Response(final_output)
 
