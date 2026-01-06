@@ -15,7 +15,7 @@
         font-family: "Poppins", sans-serif;
         padding-bottom: 50px;
     }
-    
+
     /* Header */
     .header {
         background: #1f1f1f;
@@ -75,7 +75,7 @@
         margin-bottom: 15px;
         text-align: center;
     }
-    
+
     /* Controls */
     .controls {
         background: #252525;
@@ -84,7 +84,7 @@
     }
     .input-group { margin-bottom: 10px; }
     .input-group label { display: block; font-size: 0.8rem; color: #aaa; margin-bottom: 5px; }
-    
+
     input[type="text"], select {
         width: 100%;
         padding: 8px;
@@ -93,7 +93,7 @@
         color: white;
         border-radius: 4px;
     }
-    
+
     /* Highlight the Winner Box */
     .winner-select {
         border: 1px solid #ffd700;
@@ -129,6 +129,31 @@
         color: #4db8ff;
         background: #2a2a2a;
     }
+    /* Toast Notification */
+    #toast-container {
+        visibility: hidden;
+        min-width: 250px;
+        margin-left: -125px;
+        background-color: #333;
+        color: #fff;
+        text-align: center;
+        border-radius: 8px;
+        padding: 16px;
+        position: fixed;
+        z-index: 1000;
+        left: 50%;
+        bottom: 30px;
+        font-size: 17px;
+        box-shadow: 0px 4px 15px rgba(0,0,0,0.5);
+        border-left: 5px solid #00d4ff; /* IUCAA Blue accent */
+        transform: translateY(100px);
+        transition: transform 0.3s, visibility 0.3s;
+    }
+
+    #toast-container.show {
+        visibility: visible;
+        transform: translateY(0);
+    }
 </style>
 </head>
 <body>
@@ -152,6 +177,7 @@
 
     <div id="match-list">Loading...</div>
 </div>
+<div id="toast-container">Match updated successfully!</div>
 
 <script>
 let currentSport = 'badminton';
@@ -211,9 +237,9 @@ async function init() {
         //     else if(data.username.includes('tt')) currentSport = 'tabletennis';
         //     else if(data.username.includes('carrom')) currentSport = 'carrom';
         // }
-        
+
         loadMatches();
-        
+
     } catch (e) { console.error(e); }
 }
 
@@ -234,15 +260,15 @@ async function loadMatches() {
     listDiv.innerHTML = "Loading matches...";
 
     let url = `/coordinator/api/${currentSport}/`;
-    
+
     try {
         const res = await fetch(url);
         const matches = await res.json();
-        
+
         matches.sort((a,b) => (a.scheduled_date + a.scheduled_time).localeCompare(b.scheduled_date + b.scheduled_time));
 
         listDiv.innerHTML = "";
-        
+
         // Date Filter
         // Change this for Production: const todayStr = new Date().toISOString().split('T')[0];
         // Hardcoded for testing with your data:
@@ -283,14 +309,14 @@ function createMatchCard(m) {
         p1Name = m.player1_display || m.player1_name || "TBD";
         p2Name = m.player2_display || m.player2_name || "TBD";
         // Get Raw IDs
-        p1Id = m.player1; 
-        p2Id = m.player2; 
+        p1Id = m.player1;
+        p2Id = m.player2;
     } else {
         // Badminton/TT
         p1Name = m.player1_display || m.player1_name || "TBD";
         p2Name = m.player2_display || m.player2_name || "TBD";
         // Get Raw IDs (Usually player1_a is the primary ID for the team in DB logic)
-        p1Id = m.player1_a; 
+        p1Id = m.player1_a;
         p2Id = m.player2_a;
     }
 
@@ -305,12 +331,12 @@ function createMatchCard(m) {
         <div class="match-info">
             <span>${m.match_id}</span>
             <span style="color:#4db8ff">${m.scheduled_date} @ ${m.scheduled_time.slice(0,5)}</span>
-            <span>${m.status.toUpperCase()}</span>
+	    <span id="status-${m.match_id}" style="font-weight:bold; color: ${m.status === 'completed' ? '#4CAF50' : '#888'}">${m.status.toUpperCase()}</span>
         </div>
         <div class="players">
             ${p1Name} <span style="color:#ffcc00">vs</span> ${p2Name}
         </div>
-        
+
         <div class="controls">
             <div class="input-group">
                 <label style="color:#ffd700;">Winner</label>
@@ -325,13 +351,13 @@ function createMatchCard(m) {
                 <label>Score (e.g. 21-19, 21-15)</label>
                 <input type="text" id="score-${m.match_id}" value="${m.score || m.result || ''}" placeholder="Score">
             </div>
-            
+
             <div class="input-group">
-                <label>Message (e.g. Walkover)</label>
+                <label>Message (e.g. Walkover by PlayerName)</label>
                 <input type="text" id="msg-${m.match_id}" value="${m.message || ''}" placeholder="Public Note">
             </div>
 
-            <button class="btn-save" onclick="submitScore('${m.match_id}')">Update Result</button>
+	    <button id="btn-${m.match_id}" class="btn-save" onclick="submitScore('${m.match_id}')">Update Result</button>
         </div>
     </div>
     `;
@@ -341,12 +367,22 @@ async function submitScore(matchId) {
     const scoreVal = document.getElementById(`score-${matchId}`).value;
     const msgVal = document.getElementById(`msg-${matchId}`).value;
     const winnerVal = document.getElementById(`winner-${matchId}`).value;
-    
+
+    // Grab UI elements to update
+    const btn = document.getElementById(`btn-${matchId}`);
+    const statusSpan = document.getElementById(`status-${matchId}`);
+    const originalText = "Update Result";
+
+    // 1. UI Loading State
+    btn.innerHTML = "Saving...";
+    btn.disabled = true;
+    btn.style.opacity = "0.7";
+
     const payload = {
         match_id: matchId,
         score: scoreVal,
         message: msgVal,
-        winner_id: winnerVal ? winnerVal : null 
+        winner_id: winnerVal ? winnerVal : null
     };
 
     try {
@@ -355,14 +391,51 @@ async function submitScore(matchId) {
             headers: {'Content-Type': 'application/json'},
             body: JSON.stringify(payload)
         });
-        
+
         if(res.ok) {
-            // Flash a quick "Saved" indicator or reload
-            loadMatches(); 
+            // 2. Success Feedback
+            showToast("Score Updated Successfully!");
+
+            // Update the Status text immediately without reload
+            if(statusSpan) {
+                statusSpan.innerText = "COMPLETED";
+                statusSpan.style.color = "#4CAF50"; // Green
+            }
+
+            // Change button to success state
+            btn.innerHTML = "Saved ✓";
+            btn.style.background = "#4CAF50"; // Green background
+
+            // Revert button after 2 seconds
+            setTimeout(() => {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+                btn.style.opacity = "1";
+                btn.style.background = ""; // Revert to original CSS color
+            }, 2000);
+
         } else {
-            alert("Error updating.");
+            // Error Feedback
+            alert("Error updating score on server.");
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+            btn.style.opacity = "1";
         }
-    } catch(e) { console.error(e); }
+    } catch(e) {
+        console.error(e);
+        alert("Network Error.");
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+        btn.style.opacity = "1";
+    }
+}
+
+// Helper for Toast
+function showToast(message) {
+    const toast = document.getElementById("toast-container");
+    toast.innerText = message;
+    toast.className = "show";
+    setTimeout(function(){ toast.className = toast.className.replace("show", ""); }, 3000);
 }
 
 async function logout() {
