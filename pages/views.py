@@ -26,8 +26,8 @@ def match(request):
 
     return render(request, 'pages/match.html', {'pdfs': pdfs_sorted})
 
-def badminton_schedule(request):
-    return render(request, "pages/badminton_schedule.html", {})
+# def badminton_schedule(request):
+#     return render(request, "pages/badminton_schedule.html", {})
 
 def standings(request):
     return render(request, "pages/standings.html")

@@ -1,17 +1,17 @@
 {% load static %}
-<!DOCTYPE html>     
-<html lang="en">    
-<head>          
+<!DOCTYPE html>
+<html lang="en">
+<head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=0">
 <title>IUCAA Badminton Schedule 2025–26</title>
 <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
-<style>              
+<style>
 /* ---------- RESET & BASE ---------- */
-* { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-user-select: none; }               
-body { background: radial-gradient(circle at bottom center, #1a1a2e 0%, #000000 100%); color: #f1f1f1; font-family: "Poppins", sans-serif; min-height: 100vh; display: flex; align-items: center; justify-content: center; text-align: center; overflow: hidden; position: relative; }               
-            
+* { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+body { background: radial-gradient(circle at bottom center, #1a1a2e 0%, #000000 100%); color: #f1f1f1; font-family: "Poppins", sans-serif; min-height: 100vh; display: flex; align-items: center; justify-content: center; text-align: center; overflow: hidden; position: relative; }
+
 /* ---------- STARFIELD ---------- */
 #starfield { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; overflow: hidden; }
 .star { position: absolute; background: white; border-radius: 50%; opacity: 0.8; animation: twinkle var(--duration) ease-in-out infinite; animation-delay: var(--delay); }
@@ -31,9 +31,9 @@ body { background: radial-gradient(circle at bottom center, #1a1a2e 0%, #000000 
 .match-table td { padding: 10px 8px; text-align: left; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
 .vs-badge { color: #ffcc00; font-weight: bold; font-style: italic; margin: 0 4px; font-size: 0.8rem; }
 .time-slot { font-family: 'Courier New', monospace; color: #4db8ff; font-weight: 600; width: 60px; }
-.cat-badge { display: inline-block; padding: 2px 6px; border-radius: 4px; background: rgba(255,255,255,0.1); font-size: 0.7rem; color: #ccc; margin-top: 4px; }
+.cat-badge { display: inline-block; padding: 2px 6px; border-radius: 4px; background: rgba(255,255,255,0.1); font-size: 0.7rem; color: #ccc; margin-top: 4px; margin-left: 5px; }
 .match-name { display: block; font-size: 0.95rem; }
-.no-match-card { padding: 20px; background: rgba(255,50,50,0.1); border-radius: 8px; color: #ff9999; font-weight: bold; font-size: 0.9rem; }
+.no-match-card { padding: 20px; background: rgba(255,50,50,0.1); border-radius: 8px; color: #ff9999; font-weight: bold; font-size: 0.9rem; margin-top: 10px; }
 
 /* ---------- WAVES ---------- */
 .waves { position: fixed; bottom: 0; left: 0; width: 100%; height: 12vh; z-index: 5; pointer-events: none; }
@@ -56,243 +56,42 @@ body { background: radial-gradient(circle at bottom center, #1a1a2e 0%, #000000 
     <div class="logo"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/IUCAA_logo.svg/1194px-IUCAA_logo.svg.png" alt="IUCAA Logo"></div>
     <div class="title">Badminton Schedule</div>
     <div style="color: #888; font-size: 0.9rem; margin-bottom: 20px;">IUCAA Annual Sports Events 2025–26</div>
-    
+
     <div style="margin-bottom:25px;">
         <a href="/" style="color:#4db8ff; font-size:1.1rem; text-decoration:none; border-bottom:1px solid rgba(77,184,255,0.5);">&larr; Back to Home</a>
     </div>
 
-    <div class="date-header">24 Dec (Wed)</div>
-    <table class="match-table">
-        <tbody>
-            <tr><td class="time-slot">17:30</td><td><span class="match-name">Sourav <span class="vs-badge">VS</span> Rahul</span><span class="cat-badge">Men's Singles (A)</span></td></tr>
-            <tr><td class="time-slot">18:15</td><td><span class="match-name">Shreya <span class="vs-badge">VS</span> Khushi</span><span class="cat-badge">Women's Singles (B)</span></td></tr>
-            <tr><td class="time-slot">19:45</td><td><span class="match-name">Shreya/Sourav <span class="vs-badge">VS</span> Yogita/Soumil</span><span class="cat-badge">Mixed Doubles (A)</span></td></tr>
-        </tbody>
-    </table>
+    {% for day in schedule %}
 
-    <div class="date-header">25 Dec (Thu)</div>
-    <table class="match-table">
-        <tbody>
-            <tr><td class="time-slot">17:30</td><td><span class="match-name">Arjun <span class="vs-badge">VS</span> Avneesh</span><span class="cat-badge">Boys' Singles (RR)</span></td></tr>
-            <tr><td class="time-slot">18:15</td><td><span class="match-name">Sharanya <span class="vs-badge">VS</span> Anvita</span><span class="cat-badge">Girls' Singles (RR)</span></td></tr>
-            <tr><td class="time-slot">19:00</td><td><span class="match-name">Hitesh <span class="vs-badge">VS</span> Kapil</span><span class="cat-badge">Men's Singles (B)</span></td></tr>
-            <tr><td class="time-slot">19:45</td><td><span class="match-name">Samyak <span class="vs-badge">VS</span> Swarnim</span><span class="cat-badge">Men's Singles (B)</span></td></tr>
-        </tbody>
-    </table>
+        {% if day.is_special %}
+            <div class="date-header">{{ day.date|date:"d M (D)" }}</div>
+            <div class="no-match-card">{{ day.message }}</div>
 
-    <div class="date-header">26 Dec (Fri)</div>
-    <table class="match-table">
-        <tbody>
-            <tr><td class="time-slot">17:00</td><td><span class="match-name">Antara <span class="vs-badge">VS</span> Khushi</span><span class="cat-badge">Women's Singles (B)</span></td></tr>
-            <tr><td class="time-slot">17:45</td><td><span class="match-name">Gauri/Cdr Vijay <span class="vs-badge">VS</span> Antara/Sandesh</span><span class="cat-badge">Mixed Doubles (B)</span></td></tr>
-            <tr><td class="time-slot">18:30</td><td><span class="match-name">Yogita/Soumil <span class="vs-badge">VS</span> Harsha/Rahul</span><span class="cat-badge">Mixed Doubles (A)</span></td></tr>
-            <tr><td class="time-slot">19:15</td><td><span class="match-name">Sandesh <span class="vs-badge">VS</span> Harshad</span><span class="cat-badge">Men's Singles (A)</span></td></tr>
-        </tbody>
-    </table>
+        {% else %}
+            <div class="date-header">{{ day.date|date:"d M (D)" }}</div>
+            <table class="match-table">
+                <tbody>
+                    {% for m in day.matches %}
+                    <tr>
+                        <td class="time-slot">{{ m.scheduled_time|time:"H:i" }}</td>
+                        <td>
+                            <span class="match-name">
+                                {{ m.get_player1_display }}
+                                <span class="vs-badge">VS</span>
+                                {{ m.get_player2_display }}
+                            </span>
+                            <span class="cat-badge">
+                                {{ m.get_category_display }}
+                                {% if m.group %}({{ m.group }}){% endif %}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
 
-    <div class="date-header">27 Dec (Sat)</div>
-    <table class="match-table">
-        <tbody>
-            <tr><td class="time-slot">17:30</td><td><span class="match-name">Shreya <span class="vs-badge">VS</span> Antara</span><span class="cat-badge">Women's Singles (B)</span></td></tr>
-            <tr><td class="time-slot">19:45</td><td><span class="match-name">Prafull <span class="vs-badge">VS</span> Shahish</span><span class="cat-badge">Veteran's Singles (RR)</span></td></tr>
-        </tbody>
-    </table>
-
-    <div class="date-header">28 Dec (Sun)</div><div class="no-match-card">IUCAA FOUNDATION DAY</div>
-    <div class="date-header">29 Dec (Mon)</div><div class="no-match-card">IUCAA FOUNDATION DAY LECTURE</div>
-
-    <div class="date-header">30 Dec (Tue)</div>
-    <table class="match-table">
-        <tbody>
-            <tr><td class="time-slot">17:30</td><td><span class="match-name">Sneha/Aniket <span class="vs-badge">VS</span> Harleen/Kapil</span><span class="cat-badge">Mixed Doubles (B)</span></td></tr>
-            <tr><td class="time-slot">18:15</td><td><span class="match-name">Shivaraj <span class="vs-badge">VS</span> Cdr Vijay</span><span class="cat-badge">Veteran's Singles (RR)</span></td></tr>
-            <tr><td class="time-slot">19:00</td><td><span class="match-name">Shreya/Sourav <span class="vs-badge">VS</span> Harsha/Rahul</span><span class="cat-badge">Mixed Doubles (A)</span></td></tr>
-            <tr><td class="time-slot">19:45</td><td><span class="match-name">Sneha <span class="vs-badge">VS</span> Harsha</span><span class="cat-badge">Women's Singles (A)</span></td></tr>
-        </tbody>
-    </table>
-
-    <div class="date-header">31 Dec (Wed)</div>
-    <table class="match-table">
-        <tbody>
-            <tr><td class="time-slot">17:30</td><td><span class="match-name">Santosh <span class="vs-badge">VS</span> Cdr Vijay</span><span class="cat-badge">Veteran's Singles (RR)</span></td></tr>
-            <tr><td class="time-slot">18:15</td><td><span class="match-name">Anvita <span class="vs-badge">VS</span> Hrudayee</span><span class="cat-badge">Girls' Singles (RR)</span></td></tr>
-            <tr><td class="time-slot">18:45</td><td><span class="match-name">Harsha/Rahul <span class="vs-badge">VS</span> Radha/Arjun</span><span class="cat-badge">Mixed Doubles (A)</span></td></tr>
-            <tr><td class="time-slot">19:15</td><td><span class="match-name">Prasanna <span class="vs-badge">VS</span> Vedant</span><span class="cat-badge">Boys' Singles (RR)</span></td></tr>
-            <tr><td class="time-slot">19:45</td><td><span class="match-name">Santosh <span class="vs-badge">VS</span> Shahish</span><span class="cat-badge">Veteran's Singles (RR)</span></td></tr>
-        </tbody>
-    </table>
-
-    <div class="date-header">01 Jan (Thu)</div>
-    <table class="match-table">
-        <tbody>
-            <tr><td class="time-slot">17:30</td><td><span class="match-name">Avneesh <span class="vs-badge">VS</span> Vedant</span><span class="cat-badge">Boys' Singles (RR)</span></td></tr>
-            <tr><td class="time-slot">18:15</td><td><span class="match-name">Hrudayee <span class="vs-badge">VS</span> Radha</span><span class="cat-badge">Girls' Singles (RR)</span></td></tr>
-            <tr><td class="time-slot">19:00</td><td><span class="match-name">Arjun <span class="vs-badge">VS</span> Prasanna</span><span class="cat-badge">Boys' Singles (RR)</span></td></tr>
-            <tr><td class="time-slot">19:45</td><td><span class="match-name">Harleen <span class="vs-badge">VS</span> Harsha</span><span class="cat-badge">Women's Singles (A)</span></td></tr>
-        </tbody>
-    </table>
-
-    <div class="date-header">02 Jan (Fri)</div>
-    <table class="match-table">
-        <tbody>
-            <tr><td class="time-slot">17:00</td><td><span class="match-name">Yogita/Soumil <span class="vs-badge">VS</span> Radha/Arjun</span><span class="cat-badge">Mixed Doubles (A)</span></td></tr>
-            <tr><td class="time-slot">17:35</td><td><span class="match-name">Amulya <span class="vs-badge">VS</span> Sandesh</span><span class="cat-badge">Men's Singles (A)</span></td></tr>
-            <tr><td class="time-slot">18:05</td><td><span class="match-name">Shivaraj/Anindya <span class="vs-badge">VS</span> Sagar/Deepak</span><span class="cat-badge">Men's Doubles (RR)</span></td></tr>
-            <tr><td class="time-slot">18:45</td><td><span class="match-name">Prafull <span class="vs-badge">VS</span> Cdr Vijay</span><span class="cat-badge">Veteran's Singles (RR)</span></td></tr>
-            <tr><td class="time-slot">19:20</td><td><span class="match-name">Swarnim <span class="vs-badge">VS</span> Kapil</span><span class="cat-badge">Men's Singles (B)</span></td></tr>
-            <tr><td class="time-slot">19:50</td><td><span class="match-name">Sourav/Soumil <span class="vs-badge">VS</span> Swarnim/Rahul</span><span class="cat-badge">Men's Doubles (RR)</span></td></tr>
-        </tbody>
-    </table>
-
-    <div class="date-header">03 Jan (Sat)</div>
-    <table class="match-table">
-        <tbody>
-            <tr><td class="time-slot">17:30</td><td><span class="match-name">Prashant <span class="vs-badge">VS</span> Kapil</span><span class="cat-badge">Men's Singles (B)</span></td></tr>
-            <tr><td class="time-slot">18:05</td><td><span class="match-name">Shreya/Sourav <span class="vs-badge">VS</span> Radha/Arjun</span><span class="cat-badge">Mixed Doubles (A)</span></td></tr>
-            <tr><td class="time-slot">18:45</td><td><span class="match-name">Amulya <span class="vs-badge">VS</span> Harshad</span><span class="cat-badge">Men's Singles (A)</span></td></tr>
-            <tr><td class="time-slot">19:20</td><td><span class="match-name">Swarnim <span class="vs-badge">VS</span> Prashant</span><span class="cat-badge">Men's Singles (B)</span></td></tr>
-            <tr><td class="time-slot">19:55</td><td><span class="match-name">Harshad <span class="vs-badge">VS</span> Sourav</span><span class="cat-badge">Men's Singles (A)</span></td></tr>
-        </tbody>
-    </table>
-
-    <div class="date-header">04 Jan (Sun)</div>
-    <table class="match-table">
-        <tbody>
-            <tr><td class="time-slot">17:00</td><td><span class="match-name">Arjun <span class="vs-badge">VS</span> Vedant</span><span class="cat-badge">Boys' Singles (RR)</span></td></tr>
-            <tr><td class="time-slot">17:35</td><td><span class="match-name">Anvita <span class="vs-badge">VS</span> Radha</span><span class="cat-badge">Girls' Singles (RR)</span></td></tr>
-            <tr><td class="time-slot">18:10</td><td><span class="match-name">Sharanya <span class="vs-badge">VS</span> Hrudayee</span><span class="cat-badge">Girls' Singles (RR)</span></td></tr>
-            <tr><td class="time-slot">18:40</td><td><span class="match-name">Sourav/Soumil <span class="vs-badge">VS</span> Sagar/Deepak</span><span class="cat-badge">Men's Doubles (RR)</span></td></tr>
-            <tr><td class="time-slot">19:20</td><td><span class="match-name">Prafull <span class="vs-badge">VS</span> Shivaraj</span><span class="cat-badge">Veteran's Singles (RR)</span></td></tr>
-            <tr><td class="time-slot">19:55</td><td><span class="match-name">Amulya <span class="vs-badge">VS</span> Sourav</span><span class="cat-badge">Men's Singles (A)</span></td></tr>
-        </tbody>
-    </table>
-
-    <div class="date-header">05 Jan (Mon)</div>
-    <table class="match-table">
-        <tbody>
-            <tr><td class="time-slot">18:00</td><td><span class="match-name">Sneha <span class="vs-badge">VS</span> Harleen</span><span class="cat-badge">Women's Singles (A)</span></td></tr>
-            <tr><td class="time-slot">18:30</td><td><span class="match-name">Rahul <span class="vs-badge">VS</span> Amulya</span><span class="cat-badge">Men's Singles (A)</span></td></tr>
-            <tr><td class="time-slot">18:55</td><td><span class="match-name">Prashant <span class="vs-badge">VS</span> Hitesh</span><span class="cat-badge">Men's Singles (B)</span></td></tr>
-            <tr><td class="time-slot">19:30</td><td><span class="match-name">Sourav/Soumil <span class="vs-badge">VS</span> Santosh/Rajesh</span><span class="cat-badge">Men's Doubles (RR)</span></td></tr>
-            <tr><td class="time-slot">20:05</td><td><span class="match-name">Swarnim/Rahul <span class="vs-badge">VS</span> Sagar/Deepak</span><span class="cat-badge">Men's Doubles (RR)</span></td></tr>
-        </tbody>
-    </table>
-
-    <div class="date-header">06 Jan (Tue)</div>
-    <table class="match-table">
-        <tbody>
-            <tr><td class="time-slot">17:30</td><td><span class="match-name">Kuldeep <span class="vs-badge">VS</span> Rahul</span><span class="cat-badge">Men's Singles (A)</span></td></tr>
-            <tr><td class="time-slot">18:10</td><td><span class="match-name">Antara/Sandesh <span class="vs-badge">VS</span> Harleen/Kapil</span><span class="cat-badge">Mixed Doubles (B)</span></td></tr>
-            <tr><td class="time-slot">18:40</td><td><span class="match-name">Kuldeep <span class="vs-badge">VS</span> Amulya</span><span class="cat-badge">Men's Singles (A)</span></td></tr>
-            <tr><td class="time-slot">19:10</td><td><span class="match-name">Santosh/Rajesh <span class="vs-badge">VS</span> Sagar/Deepak</span><span class="cat-badge">Men's Doubles (RR)</span></td></tr>
-            <tr><td class="time-slot">19:50</td><td><span class="match-name">Swarnim/Rahul <span class="vs-badge">VS</span> Shivaraj/Anindya</span><span class="cat-badge">Men's Doubles (RR)</span></td></tr>
-        </tbody>
-    </table>
-
-    <div class="date-header">07 Jan (Wed)</div>
-    <table class="match-table">
-        <tbody>
-            <tr><td class="time-slot">17:30</td><td><span class="match-name">Kuldeep <span class="vs-badge">VS</span> Sourav</span><span class="cat-badge">Men's Singles (A)</span></td></tr>
-            <tr><td class="time-slot">18:10</td><td><span class="match-name">Prashant <span class="vs-badge">VS</span> Samyak</span><span class="cat-badge">Men's Singles (B)</span></td></tr>
-            <tr><td class="time-slot">18:40</td><td><span class="match-name">Rahul <span class="vs-badge">VS</span> Harshad</span><span class="cat-badge">Men's Singles (A)</span></td></tr>
-            <tr><td class="time-slot">19:10</td><td><span class="match-name">Swarnim <span class="vs-badge">VS</span> Hitesh</span><span class="cat-badge">Men's Singles (B)</span></td></tr>
-            <tr><td class="time-slot">19:50</td><td><span class="match-name">Kuldeep/Prashant <span class="vs-badge">VS</span> Santosh/Rajesh</span><span class="cat-badge">Men's Doubles (RR)</span></td></tr>
-        </tbody>
-    </table>
-
-    <div class="date-header">08 Jan (Thu)</div>
-    <table class="match-table">
-        <tbody>
-            <tr><td class="time-slot">17:30</td><td><span class="match-name">Kuldeep <span class="vs-badge">VS</span> Harshad</span><span class="cat-badge">Men's Singles (A)</span></td></tr>
-            <tr><td class="time-slot">18:10</td><td><span class="match-name">Sharanya <span class="vs-badge">VS</span> Radha</span><span class="cat-badge">Girls' Singles (RR)</span></td></tr>
-            <tr><td class="time-slot">18:40</td><td><span class="match-name">Avneesh <span class="vs-badge">VS</span> Prasanna</span><span class="cat-badge">Boys' Singles (RR)</span></td></tr>
-            <tr><td class="time-slot">19:10</td><td><span class="match-name">Kuldeep <span class="vs-badge">VS</span> Sandesh</span><span class="cat-badge">Men's Singles (A)</span></td></tr>
-            <tr><td class="time-slot">19:45</td><td><span class="match-name">Santosh/Rajesh <span class="vs-badge">VS</span> Swarnim/Rahul</span><span class="cat-badge">Men's Doubles (RR)</span></td></tr>
-        </tbody>
-    </table>
-
-    <div class="date-header">09 Jan (Fri)</div>
-    <table class="match-table">
-        <tbody>
-            <tr><td class="time-slot">17:00</td><td><span class="match-name">Rahul <span class="vs-badge">VS</span> Sandesh</span><span class="cat-badge">Men's Singles (A)</span></td></tr>
-            <tr><td class="time-slot">17:40</td><td><span class="match-name">Harleen/Kapil <span class="vs-badge">VS</span> Gauri/Cdr Vijay</span><span class="cat-badge">Mixed Doubles (B)</span></td></tr>
-            <tr><td class="time-slot">18:10</td><td><span class="match-name">Kuldeep/Prashant <span class="vs-badge">VS</span> Sagar/Deepak</span><span class="cat-badge">Men's Doubles (RR)</span></td></tr>
-            <tr><td class="time-slot">18:40</td><td><span class="match-name">Shivaraj <span class="vs-badge">VS</span> Santosh</span><span class="cat-badge">Veteran's Singles (RR)</span></td></tr>
-            <tr><td class="time-slot">19:15</td><td><span class="match-name">Sourav/Soumil <span class="vs-badge">VS</span> Shivaraj/Anindya</span><span class="cat-badge">Men's Doubles (RR)</span></td></tr>
-            <tr><td class="time-slot">19:45</td><td><span class="match-name">Kuldeep/Prashant <span class="vs-badge">VS</span> Swarnim/Rahul</span><span class="cat-badge">Men's Doubles (RR)</span></td></tr>
-        </tbody>
-    </table>
-
-    <div class="date-header">10 Jan (Sat)</div>
-    <table class="match-table">
-        <tbody>
-            <tr><td class="time-slot">17:30</td><td><span class="match-name">Sourav <span class="vs-badge">VS</span> Sandesh</span><span class="cat-badge">Men's Singles (A)</span></td></tr>
-            <tr><td class="time-slot">18:10</td><td><span class="match-name">Shahish <span class="vs-badge">VS</span> Shivaraj</span><span class="cat-badge">Veteran's Singles (RR)</span></td></tr>
-            <tr><td class="time-slot">18:45</td><td><span class="match-name">Prafull <span class="vs-badge">VS</span> Santosh</span><span class="cat-badge">Veteran's Singles (RR)</span></td></tr>
-            <tr><td class="time-slot">19:15</td><td><span class="match-name">Shahish <span class="vs-badge">VS</span> Cdr Vijay</span><span class="cat-badge">Veteran's Singles (RR)</span></td></tr>
-            <tr><td class="time-slot">19:50</td><td><span class="match-name">Kuldeep/Prashant <span class="vs-badge">VS</span> Shivaraj/Anindya</span><span class="cat-badge">Men's Doubles (RR)</span></td></tr>
-        </tbody>
-    </table>
-
-    <div class="date-header">11 Jan (Sun)</div>
-    <table class="match-table">
-        <tbody>
-            <tr><td class="time-slot">17:00</td><td><span class="match-name">Kuldeep/Prashant <span class="vs-badge">VS</span> Sourav/Soumil</span><span class="cat-badge">Men's Doubles (RR)</span></td></tr>
-            <tr><td class="time-slot">17:40</td><td><span class="match-name">Samyak <span class="vs-badge">VS</span> Hitesh</span><span class="cat-badge">Men's Singles (B)</span></td></tr>
-            <tr><td class="time-slot">18:10</td><td><span class="match-name">Sneha/Aniket <span class="vs-badge">VS</span> Gauri/Cdr Vijay</span><span class="cat-badge">Mixed Doubles (B)</span></td></tr>
-            <tr><td class="time-slot">18:40</td><td><span class="match-name">Samyak <span class="vs-badge">VS</span> Kapil</span><span class="cat-badge">Men's Singles (B)</span></td></tr>
-            <tr><td class="time-slot">19:10</td><td><span class="match-name">Santosh/Rajesh <span class="vs-badge">VS</span> Shivaraj/Anindya</span><span class="cat-badge">Men's Doubles (RR)</span></td></tr>
-            <tr><td class="time-slot">19:45</td><td><span class="match-name">Sneha/Aniket <span class="vs-badge">VS</span> Antara/Sandesh</span><span class="cat-badge">Mixed Doubles (B)</span></td></tr>
-        </tbody>
-    </table>
-
-    <div class="date-header">12 Jan (Mon) - Semi-Finals</div>
-    <table class="match-table">
-        <tbody>
-            <tr><td class="time-slot">17:40</td><td><span class="match-name">A2 <span class="vs-badge">VS</span> B1</span><span class="cat-badge">Women's Singles (Semi 1)</span></td></tr>
-            <tr><td class="time-slot">18:25</td><td><span class="match-name">A1 <span class="vs-badge">VS</span> B2</span><span class="cat-badge">Men's Singles (Semi 1)</span></td></tr>
-            <tr><td class="time-slot">19:10</td><td><span class="match-name">A2 <span class="vs-badge">VS</span> B1</span><span class="cat-badge">Men's Singles (Semi 2)</span></td></tr>
-            <tr><td class="time-slot">19:50</td><td><span class="match-name">1st <span class="vs-badge">VS</span> 4th</span><span class="cat-badge">Veteran's Singles (Semi 1)</span></td></tr>
-        </tbody>
-    </table>
-
-    <div class="date-header">13 Jan (Tue) - Finals & Semis</div>
-    <table class="match-table">
-        <tbody>
-            <tr><td class="time-slot">17:40</td><td><span class="match-name">1st <span class="vs-badge">VS</span> 2nd</span><span class="cat-badge">Girls' Singles (Final)</span></td></tr>
-            <tr><td class="time-slot">18:25</td><td><span class="match-name">1st <span class="vs-badge">VS</span> 4th</span><span class="cat-badge">Men's Doubles (Semi 1)</span></td></tr>
-            <tr><td class="time-slot">19:10</td><td><span class="match-name">2nd <span class="vs-badge">VS</span> 3rd</span><span class="cat-badge">Men's Doubles (Semi 2)</span></td></tr>
-            <tr><td class="time-slot">19:50</td><td><span class="match-name">2nd <span class="vs-badge">VS</span> 3rd</span><span class="cat-badge">Veteran's Singles (Semi 2)</span></td></tr>
-        </tbody>
-    </table>
-
-    <div class="date-header">14 Jan (Wed) - Semi-Finals</div>
-    <table class="match-table">
-        <tbody>
-            <tr><td class="time-slot">17:40</td><td><span class="match-name">1st <span class="vs-badge">VS</span> 2nd</span><span class="cat-badge">Boys' Singles (Final)</span></td></tr>
-            <tr><td class="time-slot">18:25</td><td><span class="match-name">A1 <span class="vs-badge">VS</span> B2</span><span class="cat-badge">Women's Singles (Semi 2)</span></td></tr>
-            <tr><td class="time-slot">19:10</td><td><span class="match-name">A1 <span class="vs-badge">VS</span> B2</span><span class="cat-badge">Mixed Doubles (Semi 1)</span></td></tr>
-            <tr><td class="time-slot">19:45</td><td><span class="match-name">A2 <span class="vs-badge">VS</span> B1</span><span class="cat-badge">Mixed Doubles (Semi 2)</span></td></tr>
-        </tbody>
-    </table>
-
-    <div class="date-header">15 Jan (Thu) - Finals</div>
-    <table class="match-table">
-        <tbody>
-            <tr><td class="time-slot">17:40</td><td><span class="match-name">Finalist 1 <span class="vs-badge">VS</span> Finalist 2</span><span class="cat-badge">Women's Doubles (Final)</span></td></tr>
-            <tr><td class="time-slot">18:25</td><td><span class="match-name">Finalist 1 <span class="vs-badge">VS</span> Finalist 2</span><span class="cat-badge">Men's Singles (Final)</span></td></tr>
-            <tr><td class="time-slot">19:10</td><td><span class="match-name">Finalist 1 <span class="vs-badge">VS</span> Finalist 2</span><span class="cat-badge">Veteran's Singles (Final)</span></td></tr>
-        </tbody>
-    </table>
-
-    <div class="date-header">16 Jan (Fri) - Grand Finale</div>
-    <table class="match-table">
-        <tbody>
-            <tr><td class="time-slot">17:40</td><td><span class="match-name">TBD <span class="vs-badge">VS</span> TBD</span><span class="cat-badge">Women's Singles (Final)</span></td></tr>
-            <tr><td class="time-slot">18:30</td><td><span class="match-name">TBD <span class="vs-badge">VS</span> TBD</span><span class="cat-badge">Men's Doubles (Final)</span></td></tr>
-            <tr><td class="time-slot">19:30</td><td><span class="match-name">TBD <span class="vs-badge">VS</span> TBD</span><span class="cat-badge">Mixed Doubles (Final)</span></td></tr>
-        </tbody>
-    </table>
+    {% endfor %}
 
     <div style="margin-top: 30px; margin-bottom: 20px; font-style: italic; color: #888;">Updated: 2025-26 Edition</div>
     <div style="margin-top:25px;"><a href="/" style="color:#4db8ff; font-size:1.1rem; text-decoration:none; border-bottom:1px solid rgba(77,184,255,0.5);">&larr; Back to Home</a></div>

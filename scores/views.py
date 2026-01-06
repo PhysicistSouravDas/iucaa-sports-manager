@@ -1,6 +1,8 @@
 """
 DRF ViewSets for public score retrieval.
 """
+from datetime import timedelta, date
+from django.shortcuts import render
 from rest_framework import viewsets
 from rest_framework.permissions import AllowAny
 from rest_framework.decorators import action, api_view
@@ -162,7 +164,7 @@ class CarromMatchViewSet(viewsets.ReadOnlyModelViewSet):
 
     def get_queryset(self):
         qs = super().get_queryset()
-        
+
         # Date Filtering
         date_param = self.request.query_params.get('date')
         if date_param:
@@ -191,10 +193,10 @@ class CarromMatchViewSet(viewsets.ReadOnlyModelViewSet):
                 dt = timezone.make_aware(timezone.datetime.combine(m.scheduled_date, m.scheduled_time))
             except Exception:
                 dt = timezone.make_aware(timezone.datetime.combine(m.scheduled_date, timezone.time()))
-            
+
             if m.status == 'live' or dt >= now:
                 out.append(m)
-        
+
         serializer = self.get_serializer(out, many=True)
         return Response(serializer.data)
 
@@ -204,17 +206,17 @@ class CarromMatchViewSet(viewsets.ReadOnlyModelViewSet):
         now = timezone.now()
         qs_completed = list(self.queryset.filter(status='completed').order_by('-scheduled_date', '-scheduled_time'))
         qs_all = list(self.queryset.all().order_by('-scheduled_date', '-scheduled_time'))
-        
+
         out = {m.id: m for m in qs_completed}
         for m in qs_all:
             try:
                 dt = timezone.make_aware(timezone.datetime.combine(m.scheduled_date, m.scheduled_time))
             except Exception:
                 dt = timezone.make_aware(timezone.datetime.combine(m.scheduled_date, timezone.time()))
-            
+
             if dt < now:
                 out[m.id] = m
-                
+
         serializer = self.get_serializer(list(out.values()), many=True)
         return Response(serializer.data)
 
@@ -356,7 +358,7 @@ def badminton_standings(request):
 
         # skipping invalid rows
         if not raw_group or not raw_cat: continue
-        
+
         # clean whitespace
         g = raw_group.strip()
 
@@ -381,7 +383,7 @@ def badminton_standings(request):
             if m.player2_b: p2 += f" & {m.player2_b.name}" # Doubles
         elif m.player2_name:
             p2 = m.player2_name
-        
+
         if p1 == "TBD" or p2 == "TBD": continue
 
         # initializing players
@@ -392,7 +394,7 @@ def badminton_standings(request):
         if m.status == 'completed':
             stats[cat][g][p1]['P'] += 1
             stats[cat][g][p2]['P'] += 1
-            
+
             is_p1_winner = False
             is_p2_winner = False
 
@@ -419,7 +421,7 @@ def badminton_standings(request):
     # format the output
     # convert dictionaries to sorted lists for JSON
     final_output = {}
-    
+
     # sort categories alphabetically
     for cat in sorted(stats.keys()):
         final_output[cat] = {}
@@ -432,4 +434,60 @@ def badminton_standings(request):
             final_output[cat][grp] = sorted_players
 
     return Response(final_output)
+
+def badminton_schedule(request):
+    """
+    Displays the full Badminton schedule, grouped by date.
+    Handles 'No Match' days with special messages (hard-coded).
+    """
+    # 1. fetch all matches, ordered by Date and Time
+    matches = BadmintonMatch.objects.all().order_by('scheduled_date', 'scheduled_time')
+
+    if not matches.exists():
+        return render(request, 'pages/badminton_schedule.html', {'schedule': []})
+
+    # 2. define special dates (holidays/events)
+    # we can move this to a database model later TODO
+    SPECIAL_EVENTS = {
+        date(2025, 12, 28): "IUCAA FOUNDATION DAY",
+        date(2025, 12, 29): "IUCAA FOUNDATION DAY LECTURE",
+    }
+
+    # 3. Determine Date Range (First Match to Last Match)
+    start_date = matches.first().scheduled_date
+    end_date = matches.last().scheduled_date
+
+    # 4. Build the schedule list
+    schedule_data = []
+    current_date = start_date
+
+    while current_date <= end_date:
+        # get matches for this specific day
+        day_matches = matches.filter(scheduled_date=current_date)
+
+        day_info = {
+            'date': current_date,
+            'matches': day_matches,
+            'is_special': False,
+            'message': "",
+        }
+
+        # if no matches, check if it is a special event
+        if not day_matches.exists():
+            if current_date in SPECIAL_EVENTS:
+                day_info['is_special'] = True
+                day_info['message'] = SPECIAL_EVENTS[current_date]
+            else:
+                # if it is just an empty day with no event, we might skip it
+                # or show "Rest Day". Let's skip empty days for now to keep it clean.
+                pass
+
+        # only add to list if there are matches OR it's a special event
+        if day_matches.exists() or day_info['is_special']:
+            schedule_data.append(day_info)
+
+        # move to next day
+        current_date += timedelta(days=1)
+
+    return render(request, 'pages/badminton_schedule.html', {'schedule': schedule_data})
 

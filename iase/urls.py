@@ -18,12 +18,14 @@ from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib.auth import views as auth_views
+from scores.views import badminton_schedule
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('pages.urls')),
     path('coordinator/', include('coordinators.urls')),
     path('api/', include('scores.urls')),
+    path('match/badminton/', badminton_schedule, name='badminton_schedule'),
     # password-reset urls
     path('password_reset/', auth_views.PasswordResetView.as_view(template_name='coordinators/password_reset.html'), name='password_reset'),
     path('password_reset/done/', auth_views.PasswordResetDoneView.as_view(template_name='coordinators/password_reset_done.html'), name='password_reset_done'),
