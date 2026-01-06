@@ -70,7 +70,7 @@ class BadmintonMatchAdmin(admin.ModelAdmin):
 
 @admin.register(TableTennisMatch)
 class TableTennisMatchAdmin(admin.ModelAdmin):
-    list_display = ['match_id', 'category', 'group', 'scheduled_date', 'scheduled_time', 'status', 'message']
+    list_display = ['match_id', 'category', 'group', 'scheduled_date', 'scheduled_time', 'status', 'get_players', 'message']
     list_filter = ['category', 'group', 'status', 'scheduled_date']
     search_fields = ['match_id', 'player1_name', 'player2_name']
     ordering = ['scheduled_date', 'scheduled_time']
@@ -93,6 +93,22 @@ class TableTennisMatchAdmin(admin.ModelAdmin):
             'classes': ('collapse',)
         }),
     )
+
+    # define the helper method to show names
+    def get_players(self, obj):
+        # logic to handle Linked Player object OR Text fallback
+        p1 = obj.player1_a.name if obj.player1_a else obj.player1_name or 'TBD'
+        # check for doubles partner just in case, though we don't have doubles in our model
+        if obj.player1_b:
+            p1 += f" & {obj.player1_b.name}"
+
+        p2 = obj.player2_a.name if obj.player2_a else obj.player2_name or 'TBD'
+        if obj.player2_b:
+            p2 += f" & {obj.player2_b.name}"
+
+        return f'{p1} vs {p2}'
+
+    get_players.short_description = 'Players'
 
 @admin.register(CarromMatch)
 class CarromMatchAdmin(admin.ModelAdmin):

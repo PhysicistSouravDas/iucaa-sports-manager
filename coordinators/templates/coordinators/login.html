@@ -68,6 +68,14 @@
         <button type="submit" id="btn-login">Login</button>
         <div class="error" id="error-msg">Invalid Credentials</div>
     </form>
+    <div style="margin-top: 20px; font-size: 0.9rem;">
+	<a href="{% url 'password_reset' %}" style="color: #888; text-decoration: none; display: block; margin-bottom: 10px; transition: color 0.3s;">
+		Forgot / Reset Password?
+	</a>
+	<a href="/" style="color: #4db8ff; text-decoration: none; font-size: 0.85rem;">
+		&larr; Back to Sports Home
+	</a>
+    </div>
 </div>
 
 <script>
@@ -75,7 +83,7 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = document.getElementById('btn-login');
     const err = document.getElementById('error-msg');
-    
+
     btn.innerText = "Checking...";
     btn.disabled = true;
     err.style.display = "none";
@@ -88,7 +96,7 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
             method: 'POST',
             body: JSON.stringify({ username, password })
         });
-        
+
         if (res.ok) {
             window.location.href = "/coordinator/"; // Redirect to Dashboard
         } else {
