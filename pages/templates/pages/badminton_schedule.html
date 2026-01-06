@@ -72,7 +72,7 @@ body { background: radial-gradient(circle at bottom center, #1a1a2e 0%, #000000 
             <table class="match-table">
                 <tbody>
                     {% for m in day.matches %}
-                    <tr>
+		    <tr {% if m.status == "cancelled" %} style="text-decoration: line-through;" {% endif %}>
                         <td class="time-slot">{{ m.scheduled_time|time:"H:i" }}</td>
                         <td>
                             <span class="match-name">
