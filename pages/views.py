@@ -32,3 +32,9 @@ def match(request):
 def standings(request):
     return render(request, "pages/standings.html")
 
+def tt_standings(request):
+    return render(request, 'pages/tt_standings.html')
+
+def carrom_standings(request):
+    return render(request, 'pages/carrom_standings.html')
+

@@ -491,3 +491,100 @@ def badminton_schedule(request):
 
     return render(request, 'pages/badminton_schedule.html', {'schedule': schedule_data})
 
+@api_view(['GET'])
+def tabletennis_standings_api(request):
+    """
+    Calculates TT Standings (Group A, B).
+    Win = 2 pts.
+    """
+    # filter only matches that have a group assigned (League matches)
+    matches = TableTennisMatch.objects.exclude(group__isnull=True).exclude(group__exact='')
+
+    stats = {}
+
+    for m in matches:
+        g = m.group.strip()
+        # initialize group
+        if g not in stats: stats[g] = {}
+
+        # resolve names
+        p1 = m.player1_a.name if m.player1_a else m.player1_name
+        p2 = m.player2_a.name if m.player2_a else m.player2_name
+
+        if not p1 or not p2: continue
+
+        # initialize the stats
+        if p1 not in stats[g]: stats[g][p1] = {'name': p1, 'P': 0, 'W': 0, 'L':0, 'Pts': 0}
+        if p2 not in stats[g]: stats[g][p2] = {'name': p2, 'P': 0, 'W': 0, 'L':0, 'Pts': 0}
+
+        # process results
+        if m.status == 'completed':
+            stats[g][p1]['P'] += 1
+            stats[g][p2]['P'] += 1
+
+            # determine winner
+            winner_name = m.winner.name if m.winner else m.winner_name
+            if not winner_name: continue
+
+            if winner_name == p1 or (m.winner and m.winner == m.player1_a):
+                stats[g][p1]['W'] += 1
+                stats[g][p1]['Pts'] += 2
+                stats[g][p2]['L'] += 1
+            elif winner_name == p2 or (m.winner and m.winner == m.player2_a):
+                stats[g][p2]['W'] += 1
+                stats[g][p2]['Pts'] += 2
+                stats[g][p1]['L'] += 1
+
+    # format for JSON
+    final_output = {}
+    for grp in sorted(stats.keys()):
+        # sort by points (descending), then wins (descending)
+        final_output[grp] = sorted(stats[grp].values(), key=lambda x: (-x['Pts'], -x['W']))
+
+    return Response(final_output)
+
+
+@api_view(['GET'])
+def carrom_standings_api(request):
+    """
+    Calculates Carrom Standings (Groups A-F)
+    """
+    matches = CarromMatch.objects.exclude(group__isnull=True).exclude(group__exact='')
+    stats = {}
+
+    for m in matches:
+        g = m.group.strip()
+        if g not in stats: stats[g] = {}
+
+        # Resolve Names (Carrom uses player1, not player1_a)
+        p1 = m.player1.name if m.player1 else m.player1_name
+        p2 = m.player2.name if m.player2 else m.player2_name
+
+        if not p1 or not p2: continue
+
+        if p1 not in stats[g]: stats[g][p1] = {'name': p1, 'P': 0, 'W': 0, 'L': 0, 'Pts': 0}
+        if p2 not in stats[g]: stats[g][p2] = {'name': p2, 'P': 0, 'W': 0, 'L': 0, 'Pts': 0}
+
+        if m.status == 'completed':
+            stats[g][p1]['P'] += 1
+            stats[g][p2]['P'] += 1
+
+            winner_name = m.winner.name if m.winner else m.winner_name
+            if not winner_name: continue
+
+            if winner_name == p1 or (m.winner and m.winner == m.player1):
+                stats[g][p1]['W'] += 1
+                stats[g][p1]['Pts'] += 2
+                stats[g][p2]['L'] += 1
+            elif winner_name == p2 or (m.winner and m.winner == m.player2):
+                stats[g][p2]['W'] += 1
+                stats[g][p2]['Pts'] += 2
+                stats[g][p1]['L'] += 1
+
+    final_output = {}
+    for grp in sorted(stats.keys()):
+        final_output[grp] = sorted(stats[grp].values(), key=lambda x: (-x['Pts'], -x['W']))
+
+    return Response(final_output)
+
+
