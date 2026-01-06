@@ -9,10 +9,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
 <style>
 /* ---------- RESET & BASE ---------- */
-* { 
-    margin: 0; 
-    padding: 0; 
-    box-sizing: border-box; 
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
     user-select: none;
     -webkit-user-select: none;
 }
@@ -263,15 +263,15 @@ body {
 }
 
 @keyframes float-up {
-    0% { 
-        opacity: 0; 
-        transform: translateY(100vh) rotate(0deg) scale(0.8); 
+    0% {
+        opacity: 0;
+        transform: translateY(100vh) rotate(0deg) scale(0.8);
     }
     10% { opacity: 0.5; }
     90% { opacity: 0.5; }
-    100% { 
-        opacity: 0; 
-        transform: translateY(-20vh) rotate(360deg) scale(1.2); 
+    100% {
+        opacity: 0;
+        transform: translateY(-20vh) rotate(360deg) scale(1.2);
     }
 }
 
@@ -483,7 +483,7 @@ const countdown = document.getElementById("countdown");
 
 function updateTimer() {
     const now = new Date();
-    
+
     // Set "Today's" Start Time (17:00:00)
     const startTime = new Date();
     startTime.setHours(17, 0, 0, 0);
@@ -497,7 +497,7 @@ function updateTimer() {
     // 1. AFTER 8:30 PM TODAY: Show concluded message
     if (currentTime >= endTime.getTime()) {
         countdown.innerHTML = "Today's Matches Concluded";
-        countdown.style.color = "#cccccc"; 
+        countdown.style.color = "#cccccc";
         countdown.style.borderColor = "rgba(255, 255, 255, 0.2)";
         return;
     }
@@ -520,7 +520,7 @@ function updateTimer() {
     const pad = (n) => n < 10 ? '0' + n : n;
     // Note: 'Days' is removed because it's always the same day
     countdown.innerHTML = `${pad(hours)}h : ${pad(mins)}m : ${pad(secs)}s`;
-    
+
     // Reset styles just in case
     countdown.style.color = "#4db8ff";
     countdown.style.borderColor = "rgba(77, 184, 255, 0.2)";
@@ -548,14 +548,14 @@ for (let i = 0; i < starCount; i++) {
     const size = Math.random() * 2 + 1;
     const duration = Math.random() * 3 + 2;
     const delay = Math.random() * 5;
-    
+
     star.style.left = `${x}%`;
     star.style.top = `${y}%`;
     star.style.width = `${size}px`;
     star.style.height = `${size}px`;
     star.style.setProperty('--duration', `${duration}s`);
     star.style.setProperty('--delay', `${delay}s`);
-    
+
     starfield.appendChild(star);
 }
 
@@ -563,18 +563,18 @@ for (let i = 0; i < starCount; i++) {
 function createShootingStar() {
     const star = document.createElement("div");
     star.className = "shooting-star";
-    
+
     const startY = Math.random() * (window.innerHeight / 2);
     const startX = Math.random() * window.innerWidth;
 
     star.style.top = startY + "px";
     star.style.left = startX + "px";
-    
+
     const duration = 1.5 + Math.random();
     star.style.animation = `shoot ${duration}s linear forwards`;
-    
+
     document.body.appendChild(star);
-    
+
     setTimeout(() => {
         if(document.body.contains(star)) star.remove();
     }, duration * 1000);
@@ -595,15 +595,15 @@ const sportsIcons = {
 function spawnSportsIcon() {
     const iconNames = Object.keys(sportsIcons);
     const randomIcon = iconNames[Math.floor(Math.random() * iconNames.length)];
-    
+
     const icon = document.createElement("div");
     icon.className = "sport-icon";
     icon.innerHTML = sportsIcons[randomIcon];
-    
+
     icon.style.left = Math.random() * 90 + 5 + "vw";
-    
+
     icon.style.animation = `float-up ${15 + Math.random() * 10}s linear forwards`;
-    
+
     document.body.appendChild(icon);
     setTimeout(() => { if(icon.parentNode) icon.remove(); }, 25000);
 }
@@ -620,7 +620,7 @@ function getLocalDates() {
     const now = new Date();
     // For testing/development, you can uncomment the line below to hardcode a date
     // const now = new Date("2026-01-02");
-    
+
     const yesterday = new Date(now);
     yesterday.setDate(now.getDate() - 1);
 
@@ -665,22 +665,43 @@ function getPlayerHtml(match, p1, p2) {
     let vsBadge = `<span class="vs-badge">VS</span>`;
 
     // Logic: Highlight winner and add Trophy Symbol
-    if (match.status === 'completed' && match.winner_display) {
-        const winnerName = match.winner_display;
+    if (match.status === 'completed') {
         const trophy = ` <span style="font-size:1.1rem;">🏆</span>`;
         const winStyle = `color: #ffe600; text-shadow: 0 0 10px rgba(255, 230, 0, 0.4); font-weight: bold;`;
 
-        // Check P1
-        if (winnerName.includes(p1) || (match.player1_display && winnerName.includes(match.player1_display))) {
-            p1Style = winStyle;
-            p1Content = `${p1}${trophy}`;
-        }
-        
-        // Check P2
-        if (winnerName.includes(p2) || (match.player2_display && winnerName.includes(match.player2_display))) {
-            p2Style = winStyle;
-            p2Content = `${p2}${trophy}`;
-        }
+	let isP1Winner = false;
+	let isP2Winner = false;
+
+	// method 1: ID Check
+	// if the API provides the winner ID, check if it matches any ID in the P1/P2 team
+	if (match.winner) {
+	    // Check P1 Team IDs
+	    if (match.winner == match.player1 || match.winner == match.player1_a || match.winner == match.player1_b) {
+	        isP1Winner = true;
+	    }
+	    // Check P2 Team IDs
+	    else if (match.winner == match.player2 || match.winner == match.player2_a || match.winner == match.player2_b) {
+	        isP2Winner = true;
+	    }
+	}
+
+	// method 2: string fallback (If IDs fail by any chance)
+	if (!isP1Winner && !isP2Winner && match.winner_display) {
+	    const wName = match.winner_display.trim();
+	    // check P1: does winner contain TeamName or does TeamName contain Winner?
+	    if (wName.includes(p1) || p1.includes(wName)) isP1Winner = true;
+	    // check P2
+	    else if (wName.includes(p2) || p2.includes(wName)) isP2Winner = true;
+	}
+
+	// apply styles based on results
+	if (isP1Winner) {
+	    p1Style = winStyle;
+	    p1Content = `${p1}${trophy}`;
+	} else if (isP2Winner) {
+	    p2Style = winStyle;
+	    p2Content = `${p2}${trophy}`;
+	}
     }
 
     // Status Badges
@@ -717,12 +738,12 @@ async function loadStandardSport(sport, dateStr, suffix) {
     try {
         const response = await fetch(`${API_BASE}/${sport}/?date=${dateStr}`);
         const matches = await response.json();
-        
+
         const tbody = document.getElementById(`${sport === 'tabletennis' ? 'tt' : sport}-rows-${suffix}`);
         const table = document.getElementById(`${sport === 'tabletennis' ? 'tt' : sport}-table-${suffix}`);
         const empty = document.getElementById(`${sport === 'tabletennis' ? 'tt' : sport}-empty-${suffix}`);
-        
-        if(!tbody) return; 
+
+        if(!tbody) return;
 
         tbody.innerHTML = "";
 
@@ -738,7 +759,7 @@ async function loadStandardSport(sport, dateStr, suffix) {
         matches.forEach(match => {
             const playersHtml = getPlayerHtml(match, match.player1_display, match.player2_display);
             let extraInfo = "";
-            
+
             // Badminton specific columns
             if (sport === 'badminton') {
                 extraInfo = `
@@ -765,11 +786,11 @@ async function loadCarrom(dateStr, suffix) {
     try {
         const response = await fetch(`${API_BASE}/carrom/?date=${dateStr}`);
         const matches = await response.json();
-        
+
         const tbody = document.getElementById(`carrom-rows-${suffix}`);
         const table = document.getElementById(`carrom-table-${suffix}`);
         const empty = document.getElementById(`carrom-empty-${suffix}`);
-        
+
         if(!tbody) return;
 
         tbody.innerHTML = "";
@@ -793,7 +814,7 @@ async function loadCarrom(dateStr, suffix) {
             const group = timeGroups[timeKey];
             const b1Html = group.b1 ? getPlayerHtml(group.b1, group.b1.player1_display, group.b1.player2_display) : "No Match";
             const b2Html = group.b2 ? getPlayerHtml(group.b2, group.b2.player1_display, group.b2.player2_display) : "No Match";
-            
+
             const row = `
                 <tr class="match-row">
                     <td class="time-slot">${formatTime(timeKey)}</td>
