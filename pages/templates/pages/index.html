@@ -369,6 +369,30 @@ body {
     font-weight: bold;
     letter-spacing: 1px;
 }
+/* Standings Buttons */
+.standings-nav {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+.st-btn {
+    background: rgba(255, 255, 255, 0.1);
+    color: #4db8ff;
+    padding: 8px 15px;
+    border-radius: 20px;
+    text-decoration: none;
+    font-size: 0.85rem;
+    border: 1px solid rgba(77, 184, 255, 0.3);
+    transition: 0.3s;
+}
+.st-btn:hover {
+    background: rgba(77, 184, 255, 0.2);
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(77, 184, 255, 0.2);
+}
 </style>
 </head>
 
@@ -397,6 +421,12 @@ body {
        </a>
     </div>
 
+    <div class="standings-nav">
+        <a href="/standings/" class="st-btn">🏸 Badminton Standings</a>
+        <a href="/standings/tabletennis/" class="st-btn">🏓 TT Standings</a>
+        <a href="/standings/carrom/" class="st-btn">⚪ Carrom Standings</a>
+    </div>
+
     <div class="subtitle" id="header-date-today">Loading Date...</div>
 
     <div class="section-header">Badminton</div>
@@ -421,7 +451,7 @@ body {
     <div id="tt-empty-today" class="match-table" style="display:none;">NO MATCHES SCHEDULED</div>
     <table class="match-table" id="tt-table-today">
         <thead>
-            <tr><th>Time</th><th>Match</th></tr>
+	    <tr><th>Time</th><th>Match</th><th>Round</th></tr>
         </thead>
         <tbody id="tt-rows-today"></tbody>
     </table>
@@ -451,7 +481,7 @@ body {
     <div id="tt-empty-results" class="match-table" style="display:none;">NO RESULTS</div>
     <table class="match-table" id="tt-table-results">
         <thead>
-            <tr><th>Time</th><th>Match</th></tr>
+	    <tr><th>Time</th><th>Match</th><th>Round</th></tr>
         </thead>
         <tbody id="tt-rows-results"></tbody>
     </table>
@@ -710,6 +740,12 @@ function getPlayerHtml(match, p1, p2) {
         statusBadge = `<br><span class="blink-dot"></span> <span style="color:#ff3333; font-size:0.7rem; font-weight:bold;">LIVE</span>`;
     } else if (match.status === 'walkover') {
         statusBadge = `<br><span style="color:#ff9900; font-size:0.7rem;">(Walkover)</span>`;
+    } else if (match.status === 'cancelled') {
+        // Strikethrough for cancelled matches
+        statusBadge = `<br><span style="color:#ff5555; font-size:0.7rem;">(Cancelled)</span>`;
+        p1Style += "text-decoration: line-through; opacity: 0.6;";
+        p2Style += "text-decoration: line-through; opacity: 0.6;";
+        vsBadge = `<span class="vs-badge" style="filter:grayscale(1); opacity:0.6;">VS</span>`;
     }
 
     // Score Display
@@ -768,6 +804,12 @@ async function loadStandardSport(sport, dateStr, suffix) {
                         ${match.group ? `<br><small style="color:#aaa;">(${match.group})</small>` : ''}
                         ${match.round && match.round !== 'league' ? `<br><small style="color:#4db8ff;">${match.round.toUpperCase()}</small>` : ''}
                     </td>`;
+            }
+
+            // Table Tennis specific columns (Round Info)
+            if (sport === 'tabletennis') {
+                let roundInfo = match.round && match.round !== 'league' ? `<span style="color:#ffcc00; font-size:0.8rem; font-weight:bold;">${match.round.toUpperCase()}</span>` : '<span style="color:#444;">-</span>';
+                extraInfo = `<td>${roundInfo}</td>`;
             }
 
             const row = `
