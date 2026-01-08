@@ -854,8 +854,16 @@ async function loadCarrom(dateStr, suffix) {
 
         Object.keys(timeGroups).sort().forEach(timeKey => {
             const group = timeGroups[timeKey];
-            const b1Html = group.b1 ? getPlayerHtml(group.b1, group.b1.player1_display, group.b1.player2_display) : "No Match";
-            const b2Html = group.b2 ? getPlayerHtml(group.b2, group.b2.player1_display, group.b2.player2_display) : "No Match";
+
+            let b1Html = group.b1 ? getPlayerHtml(group.b1, group.b1.player1_display, group.b1.player2_display) : "No Match";
+	    if (group.b1 && group.b1.round && group.b1.round !== 'league') {
+		b1Html += `<br><span style="color:#ffcc00; font-size:0.75rem; font-weight:bold;">${group.b1.round.toUpperCase()}</span>`;
+	    }
+
+            let b2Html = group.b2 ? getPlayerHtml(group.b2, group.b2.player1_display, group.b2.player2_display) : "No Match";
+	    if (group.b2 && group.b2.round && group.b2.round !== 'league') {
+		b2Html += `<br><span style="color:#ffcc00; font-size:0.75rem; font-weight:bold;">${group.b2.round.toUpperCase()}</span>`;
+	    }
 
             const row = `
                 <tr class="match-row">

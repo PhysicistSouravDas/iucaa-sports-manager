@@ -112,14 +112,14 @@ class TableTennisMatchAdmin(admin.ModelAdmin):
 
 @admin.register(CarromMatch)
 class CarromMatchAdmin(admin.ModelAdmin):
-    list_display = ['match_id', 'board_number', 'group', 'scheduled_date', 'scheduled_time', 'status', 'get_players', 'message']
-    list_filter = ['group', 'status', 'scheduled_date', 'board_number']
+    list_display = ['match_id', 'board_number', 'group', 'round', 'scheduled_date', 'scheduled_time', 'status', 'get_players', 'message']
+    list_filter = ['group', 'round', 'status', 'scheduled_date', 'board_number']
     search_fields = ['match_id', 'player1_name', 'player2_name']
     ordering = ['scheduled_date', 'scheduled_time', 'board_number']
 
     fieldsets = (
         ('Match Info', {
-            'fields': ('match_id', 'board_number', 'group', 'status')
+            'fields': ('match_id', 'board_number', 'group', 'round', 'status')
         }),
         ('Schedule', {
             'fields': ('scheduled_date', 'scheduled_time')

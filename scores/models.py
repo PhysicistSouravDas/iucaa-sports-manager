@@ -275,6 +275,16 @@ class CarromMatch(models.Model):
         ('walkover', 'Walkover'),
     ]
 
+    ROUND_CHOICES = [
+        ('league', 'League'),
+        ('playoff', 'Playoff / Tie-Breaker'),
+        ('quarter', 'Quarter Final'),
+        ('semi', 'Semi Final'),
+        ('final', 'Final'),
+        ('third_place', 'Third Place'),
+        ('friendly', 'Friendly'),
+    ]
+
     GROUP_CHOICES = [
         ('A', 'Group A'),
         ('B', 'Group B'),
@@ -283,6 +293,12 @@ class CarromMatch(models.Model):
         ('E', 'Group E'),
         ('F', 'Group F'),
     ]
+
+    round = models.CharField(
+        max_length=20,
+        choices=ROUND_CHOICES,
+        default='league',
+    )
 
     match_id = models.CharField(max_length=20, unique=True)
     
