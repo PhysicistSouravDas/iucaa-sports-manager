@@ -172,6 +172,9 @@ class CoordinatorBadmintonViewSet(viewsets.ModelViewSet):
             match.score = score
         if message:
             match.message = message
+            # auto-cancel logic
+            if any(k in message.lower() for k in ['absent', 'cancelled', 'canceled', 'cancel']):
+                match.status = 'cancelled'
         if winner_id:
             try:
                 match.winner = Player.objects.get(id=winner_id)
@@ -221,6 +224,9 @@ class CoordinatorTableTennisViewSet(viewsets.ModelViewSet):
             match.score = score
         if message:
             match.message = message
+            # auto-cancel logic
+            if any(k in message.lower() for k in ['absent', 'cancelled', 'canceled', 'cancel']):
+                match.status = 'cancelled'
         if winner_id:
             try:
                 match.winner = Player.objects.get(id=winner_id)
@@ -262,6 +268,9 @@ class CoordinatorCarromViewSet(viewsets.ModelViewSet):
         
         if 'message' in data:
             match.message = data.get('message', '').strip()
+            # auto-cancel logic
+            if any(k in match.message.lower() for k in ['absent', 'cancelled', 'canceled', 'cancel']):
+                match.status = 'cancelled'
 
         # handle winner
         winner_id = data.get('winner_id')
@@ -282,6 +291,9 @@ class CoordinatorCarromViewSet(viewsets.ModelViewSet):
             match.status = 'completed'
         # elif match.message and 'won' in match.message.lower():
         #      match.status = 'completed'
+        # ensure cancellation overrides 'completed' if keyword exists
+        if match.status != 'cancelled' and data.get('score'):
+            match.status = 'completed'
 
         match.save()
         return JsonResponse(self.get_serializer(match).data)
