@@ -331,6 +331,7 @@ class CarromMatch(models.Model):
 
     # Results
     status = models.CharField(max_length=15, choices=STATUS_CHOICES, default='scheduled')
+    score = models.CharField(max_length=60, blank=True, help_text="Format: Points-Margin (e.g., 2-15)")
     winner = models.ForeignKey(
         Player, on_delete=models.SET_NULL, null=True, blank=True,
         related_name='carrom_wins'

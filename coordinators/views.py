@@ -253,18 +253,35 @@ class CoordinatorCarromViewSet(viewsets.ModelViewSet):
         except CarromMatch.DoesNotExist:
             return JsonResponse({'error': 'Match not found'}, status=404)
 
-        # Carrom usually doesn't have a 'score' like 21-10, but we can save it in 'message' 
-        # or if you added a score field to the model, save it there.
-        # For now, let's save the message.
+        # Carrom has a score like points, margin, for the winner
+        # The score, saved as "x-y", will be parsed as x points, y margin
+        score = data.get('score', '').strip()
+        if score:
+            match.score = score
+            match.status = 'completed'  # auto-complete if score exists
         
         if 'message' in data:
             match.message = data.get('message', '').strip()
 
-        # For Carrom, we might just mark completed manually or via message
+        # handle winner
+        winner_id = data.get('winner_id')
+        winner_name = data.get('winner_name', '')
+
+        if winner_id:
+            try:
+                match.winner = Player.objects.get(id=winner_id)
+                match.winner_name = match.winner.name
+            except Player.DoesNotExist:
+                match.winner = None
+        elif winner_name:
+            match.winner = None
+            match.winner_name = winner_name
+
+        # For Carrom, we might just mark completed manually # or via message
         if data.get('mark_completed'):
             match.status = 'completed'
-        elif match.message and 'won' in match.message.lower():
-             match.status = 'completed'
+        # elif match.message and 'won' in match.message.lower():
+        #      match.status = 'completed'
 
         match.save()
         return JsonResponse(self.get_serializer(match).data)
