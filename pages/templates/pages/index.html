@@ -393,6 +393,28 @@ body {
     transform: translateY(-2px);
     box-shadow: 0 4px 10px rgba(77, 184, 255, 0.2);
 }
+/* Special Marathon Button */
+.marathon-btn {
+    display: inline-block;
+    padding: 12px 30px;
+    border-radius: 50px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: 1px;
+    color: #002200;
+    background: linear-gradient(135deg, #3deb34, #00e676);
+    box-shadow: 0 0 20px rgba(61, 235, 52, 0.4);
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* Bouncy effect */
+    border: 2px solid rgba(255,255,255,0.2);
+}
+.marathon-btn:hover {
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 0 35px rgba(61, 235, 52, 0.8);
+    background: linear-gradient(135deg, #00e676, #3deb34);
+    border-color: #fff;
+    color: #000;
+}
 </style>
 </head>
 
@@ -415,9 +437,11 @@ body {
 
     <!--<div style="background: #3deb34; color: black; border: 1px solid green; border-radius: 9px; padding:5px; margin-bottom: 5px;"><a href="http://iase.iucaa.in:5000/ranking">SEE IUCAA MARATHON STATS</a></div>-->
     <div style="margin-bottom: 15px;">
+       {% comment %}
        <a href="http://iase.iucaa.in:5000/ranking"
-          style="display: inline-block; background: linear-gradient(135deg, #3deb34 0%, #2dbd28 100%); color: #000; padding: 10px 20px; border-radius: 50px; font-weight: bold; text-decoration: none; font-size: 0.9rem; letter-spacing: 1px; box-shadow: 0 4px 15px rgba(61, 235, 52, 0.3); transition: transform 0.2s ease;">
-          🏃 SEE IUCAA MARATHON STATS
+       {% endcomment %}
+       <a href="{% url 'pages:marathon-list' %}" class="marathon-btn">
+          🏃 SEE MARATHON STATS
        </a>
     </div>
 

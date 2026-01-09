@@ -2,6 +2,8 @@ from django.shortcuts import render
 import os
 from django.conf import settings
 
+from scores.models import MarathonParticipant
+
 # Create your views here.
 def homeview(request):
     return render(request, "pages/index.html", {})
@@ -37,4 +39,91 @@ def tt_standings(request):
 
 def carrom_standings(request):
     return render(request, 'pages/carrom_standings.html')
+
+# marathon list
+# def marathon_list_view(request):
+#     # fetch all finished participants
+#     participants = MarathonParticipant.objects.filter(status='finished').order_by('category', 'rank')
+#
+#     # group by category manually to control order
+#     # we might want a specific order of categories
+#     cat_order = [
+#         "Rising Protostars",
+#         "Terrific Tauris",
+#         "Amazing Alpha Centauris",
+#         "Charismatic Cepheids",
+#         "Majestic Miras",
+#     ]
+#
+#     grouped_data = []
+#
+#     for cat in cat_order:
+#         # filter list for this category
+#         cat_runners = participants.filter(category__istartswith=cat).order_by('rank')
+#
+#         # get start time from the first runner (since we stored it for everyone, or just pass it manually)
+#         start_time = None
+#         if cat_runners.exists():
+#             start_time = cat_runners.first().start_time
+#             grouped_data.append({
+#                 'category': cat,
+#                 'start_time': start_time,
+#                 'runners': cat_runners,
+#             })
+#
+#     # also catch any 'other' categories not in the hardcoded list
+#     others = participants.exclude(category__in=[c for c in cat_order for c in participants.value_list('category', flat=True) if c.startswith(cat.split()[0])])
+#
+#     return render(request, 'pages/marathon_list.html', {'grouped_data': grouped_data})
+
+def marathon_list_view(request):
+    # 1. Fetch all finished runners
+    # We assume 'rank' (Sr. No) correlates with winning order.
+    # If not, we can order_by('finish_time')
+    all_runners = MarathonParticipant.objects.filter(status='finished').order_by('rank')
+
+    # 2. Pre-process: Extract BIB from ID (e.g., MAR-Rising-8 -> 8) and format duration string
+    for runner in all_runners:
+        parts = runner.participant_id.split('-')
+        runner.bib = parts[-1] if parts else ""
+
+        # Format Duration (timedelta) to MM:SS or HH:MM:SS string
+        if runner.finish_time:
+            total_seconds = int(runner.finish_time.total_seconds())
+            hours = total_seconds // 3600
+            minutes = (total_seconds % 3600) // 60
+            seconds = total_seconds % 60
+            if hours > 0:
+                runner.net_time_display = f"{hours}:{minutes:02}:{seconds:02}"
+            else:
+                runner.net_time_display = f"{minutes:02}:{seconds:02}"
+        else:
+            runner.net_time_display = ""
+
+    # 3. Grouping Logic (Dictionary ensures NO duplicates)
+    cat_map = {}
+    for runner in all_runners:
+        c = runner.category.strip()
+        if c not in cat_map:
+            cat_map[c] = []
+        cat_map[c].append(runner)
+
+    grouped_data = []
+    for cat_name, runners in cat_map.items():
+        # Get start time from the first runner in this group
+        start_time = runners[0].start_time if runners else None
+
+        grouped_data.append({
+            'category_name': cat_name,
+            'start_time': start_time,
+            'runners': runners # Already sorted by rank
+        })
+
+    # Sort groups alphabetically
+    grouped_data.sort(key=lambda x: x['category_name'])
+
+    return render(request, 'pages/marathon_list.html', {
+        'overall': all_runners,
+        'grouped_data': grouped_data
+    })
 

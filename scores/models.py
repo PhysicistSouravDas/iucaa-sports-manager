@@ -477,14 +477,14 @@ class CricketMatch(models.Model):
 
 class MarathonParticipant(models.Model):
     """Marathon participant with registration and result."""
-    CATEGORY_CHOICES = [
-        ('FUN', 'Fun Run'),
-        ('JUN', 'Junior Run'),
-        ('YTH', 'Youth Run'),
-        ('OPN', 'Open Run'),
-        ('VET', 'Veteran Run'),
-        ('GLD', 'Golden Year Run'),
-    ]
+    # CATEGORY_CHOICES = [
+    #     ('FUN', 'Fun Run'),
+    #     ('JUN', 'Junior Run'),
+    #     ('YTH', 'Youth Run'),
+    #     ('OPN', 'Open Run'),
+    #     ('VET', 'Veteran Run'),
+    #     ('GLD', 'Golden Year Run'),
+    # ]
 
     GENDER_CHOICES = [
         ('M', 'Male'),
@@ -493,6 +493,7 @@ class MarathonParticipant(models.Model):
 
     STATUS_CHOICES = [
         ('registered', 'Registered'),
+        ('not_registered', 'Not Registered'),
         ('started', 'Started'),
         ('finished', 'Finished'),
         ('dnf', 'Did Not Finish'),
@@ -506,9 +507,16 @@ class MarathonParticipant(models.Model):
     )
     name = models.CharField(max_length=120, blank=True, help_text='Name if not in player DB')
     gender = models.CharField(max_length=1, choices=GENDER_CHOICES, default='M')
-    category = models.CharField(max_length=3, choices=CATEGORY_CHOICES)
+    # category = models.CharField(max_length=3, choices=CATEGORY_CHOICES)
+    category = models.CharField(max_length=100)
 
     status = models.CharField(max_length=15, choices=STATUS_CHOICES, default='registered')
+
+    # new added fields for specific timing
+    start_time = models.TimeField(null=True, blank=True, help_text="Race Start Time (e.g. 07:15:00)")
+    finish_clock_time = models.TimeField(null=True, blank=True, help_text="Actual Finish Time (e.g. 07:45:42)")
+
+    # below's finish time is basically finish_clock_time - start_time, but not calculated from those
     finish_time = models.DurationField(null=True, blank=True, help_text='HH:MM:SS')
     rank = models.PositiveIntegerField(null=True, blank=True)
 
