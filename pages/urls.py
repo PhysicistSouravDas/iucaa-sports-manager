@@ -1,7 +1,16 @@
 from django.urls import path
 
 import scores
-from .views import homeview, rules, match, standings, tt_standings, carrom_standings, marathon_list_view
+from .views import (
+    homeview,
+    rules,
+    match,
+    standings,
+    tt_standings,
+    carrom_standings,
+    marathon_list_view,
+    cricket_team_view,
+)
 
 app_name = 'pages'
 
@@ -11,6 +20,7 @@ urlpatterns = [
     path('match/', match, name='match'),
     path('match/badminton/', scores.views.badminton_schedule, name='badminton'),
     path('marathon/', marathon_list_view, name='marathon-list'),
+    path('cricket/', cricket_team_view, name='cricket-team'),
     # standings
     path('standings/', standings, name='standings'),
     path('standings/tabletennis/', tt_standings, name='tt-standings'),

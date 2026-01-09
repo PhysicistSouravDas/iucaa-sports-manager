@@ -128,3 +128,6 @@ def marathon_list_view(request):
         'grouped_data': grouped_data
     })
 
+def cricket_team_view(request):
+    return render(request, 'pages/cricket_team.html')
+

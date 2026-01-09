@@ -415,6 +415,29 @@ body {
     border-color: #fff;
     color: #000;
 }
+/* Triangular Cricket Notice */
+.notice-banner {
+    background: rgba(255, 200, 0, 0.1); /* Subtle Amber Glass */
+    border: 1px solid rgba(255, 200, 0, 0.25);
+    color: #ffdd57; /* Bright Gold Text */
+    padding: 12px 20px;
+    border-radius: 15px;
+    margin: 20px auto 10px auto; /* Spacing */
+    max-width: 90%;
+    font-size: 0.9rem;
+    font-weight: 500;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    transition: tranform 0.2s ease, background 0.2;
+}
+.notice-banner:hover {
+    transform: scale(1.03);
+    background: rgba(255, 200, 0, 0.2);
+}
 </style>
 </head>
 
@@ -429,6 +452,11 @@ body {
         <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/IUCAA_logo.svg/1194px-IUCAA_logo.svg.png" alt="IUCAA Logo">
     </div>
     <div class="title">IUCAA Annual Sports Events 2025–26</div>
+
+    <a href="{% url 'pages:cricket-team' %}" class="notice-banner">
+        <span style="font-size: 1.2rem;">🏏</span>
+        <span><strong>Triangular Cricket Matches</strong><br>SPPU Ground • 10th Jan 2026, 08:00 AM</span>
+    </a>
 
     <div style="margin-bottom: 25px;">
         <a href="/rules/" style="margin-right: 15px; color:#4db8ff; font-size:1rem; text-decoration:none; border-bottom:1px solid rgba(77,184,255,0.5);">Rules</a>

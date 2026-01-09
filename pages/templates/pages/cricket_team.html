@@ -1,0 +1,162 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=0">
+<title>IUCAA Cricket Team 2026</title>
+<link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+/* ---------- BASE STYLES ---------- */
+* { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+body { background: radial-gradient(circle at bottom center, #1a1a2e 0%, #000000 100%); color: #f1f1f1; font-family: "Poppins", sans-serif; min-height: 100vh; display: flex; align-items: center; justify-content: center; text-align: center; overflow: hidden; position: relative; }
+
+/* ---------- STARFIELD ---------- */
+#starfield { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; overflow: hidden; }
+.star { position: absolute; background: white; border-radius: 50%; opacity: 0.8; animation: twinkle var(--duration) ease-in-out infinite; animation-delay: var(--delay); }
+@keyframes twinkle { 0%, 100% { opacity: 0.2; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.2); box-shadow: 0 0 4px white; } }
+
+/* ---------- CONTAINER ---------- */
+.container { max-width: 800px; width: 95%; padding: 40px 20px; background: rgba(255, 255, 255, 0.03); border-radius: 24px; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.1); position: relative; z-index: 10; margin-bottom: 80px; height: 85vh; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(61, 235, 52, 0.3) transparent; }
+.container::-webkit-scrollbar { width: 6px; }
+.container::-webkit-scrollbar-thumb { background: rgba(61, 235, 52, 0.3); border-radius: 10px; }
+
+.logo img { width: 80px; margin-bottom: 5px; filter: drop-shadow(0 0 10px rgba(255,255,255,0.2)); }
+.title { font-size: 1.8rem; font-weight: 700; margin-bottom: 5px; background: linear-gradient(to right, #ffffff, #ffdd57); -webkit-background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: 1px; }
+
+/* ---------- MATCH INFO CARD ---------- */
+.match-card {
+    background: rgba(255, 200, 0, 0.08);
+    border: 1px solid rgba(255, 200, 0, 0.2);
+    border-radius: 12px;
+    padding: 15px;
+    margin: 20px auto;
+    text-align: left;
+    max-width: 600px;
+    color: #eee;
+    font-size: 0.95rem;
+    line-height: 1.6;
+}
+.match-card strong { color: #ffdd57; }
+
+/* ---------- PLAYER GRID ---------- */
+.squad-title { margin-top: 30px; margin-bottom: 15px; font-size: 1.2rem; font-weight: 600; color: #4db8ff; text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid rgba(77, 184, 255, 0.3); display: inline-block; padding-bottom: 5px; }
+
+.player-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); /* Responsive columns */
+    gap: 15px;
+    text-align: left;
+    max-width: 700px;
+    margin: 0 auto;
+}
+
+.player-card {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 12px 20px;
+    border-radius: 8px;
+    border-left: 3px solid #4db8ff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: transform 0.2s;
+}
+.player-card:hover { transform: translateX(5px); background: rgba(255, 255, 255, 0.08); }
+
+.player-name { font-weight: 500; font-size: 1rem; }
+.badge { font-size: 0.75rem; padding: 2px 8px; border-radius: 4px; font-weight: bold; margin-left: 10px; }
+.badge-c { background: #ffdd57; color: #000; box-shadow: 0 0 10px rgba(255, 221, 87, 0.4); } /* Captain Gold */
+.badge-vc { background: #c0c0c0; color: #000; } /* VC Silver */
+
+/* ---------- WAVES ---------- */
+.waves { position: fixed; bottom: 0; left: 0; width: 100%; height: 12vh; z-index: 5; pointer-events: none; }
+.parallax > use { animation: move-forever 25s infinite linear; }
+.parallax > use:nth-child(1) { animation-delay: -2s; animation-duration: 7s; fill: rgba(0, 168, 204, 0.7); }
+@keyframes move-forever { 0% { transform: translate3d(-90px, 0, 0); } 100% { transform: translate3d(85px, 0, 0); } }
+
+@media (max-width: 600px) {
+    .container { width: 100%; height: 100vh; border-radius: 0; padding: 60px 15px 100px 15px; }
+    .title { font-size: 1.5rem; }
+}
+</style>
+</head>
+<body>
+<div id="starfield"></div>
+
+<div class="container">
+    <div class="logo"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/IUCAA_logo.svg/1194px-IUCAA_logo.svg.png" alt="IUCAA Logo"></div>
+    <div class="title">Triangular Cricket Series</div>
+    <div style="color: #aaa; font-size: 0.9rem;">IUCAA • NCRA • SPPU Physics</div>
+
+    <div style="margin-top: 15px;">
+        <a href="/" style="color:#4db8ff; font-size:0.9rem; text-decoration:none; border-bottom:1px solid rgba(77, 184, 255, 0.5);">&larr; Back to Home</a>
+    </div>
+
+    <div class="match-card">
+        <div style="margin-bottom: 8px;">📅 <strong>Date:</strong> 10th January 2026</div>
+        <div style="margin-bottom: 8px;">⏰ <strong>Time:</strong> 08:00 AM onwards</div>
+        <div>📍 <strong>Venue:</strong> Cricket Ground, SPPU, Pune<br>
+        <span style="font-size: 0.85rem; color: #ccc; margin-left: 24px;">(Behind Sports Complex / Lawn Tennis Court)</span></div>
+    </div>
+
+    <div class="squad-title">IUCAA Squad</div>
+
+    <div class="player-grid">
+        <div class="player-card" style="border-left-color: #ffdd57;">
+            <span class="player-name">1. Sankar Majhi</span>
+            <span class="badge badge-c">C</span>
+        </div>
+        <div class="player-card" style="border-left-color: #c0c0c0;">
+            <span class="player-name">9. Sourav Mahare</span>
+            <span class="badge badge-vc">VC</span>
+        </div>
+
+        <div class="player-card"><span class="player-name">2. R Shyam Sunder</span></div>
+        <div class="player-card"><span class="player-name">3. Shahish Sukale</span></div>
+        <div class="player-card"><span class="player-name">4. Alok Mishra</span></div>
+        <div class="player-card"><span class="player-name">5. Rahul G</span></div>
+        <div class="player-card"><span class="player-name">6. Sajad</span></div>
+        <div class="player-card"><span class="player-name">7. Rohan Shelar</span></div>
+        <div class="player-card"><span class="player-name">8. Sunil Roy</span></div>
+        <div class="player-card"><span class="player-name">10. Prateek</span></div>
+        <div class="player-card"><span class="player-name">11. Prashant</span></div>
+        <div class="player-card"><span class="player-name">12. Hitesh Deshmukh</span></div>
+        <div class="player-card"><span class="player-name">13. Nilesh</span></div>
+        <div class="player-card"><span class="player-name">14. Nitish</span></div>
+        <div class="player-card"><span class="player-name">15. Kapil</span></div>
+        <div class="player-card"><span class="player-name">16. Suparao</span></div>
+    </div>
+
+    <div style="margin-top: 40px; color: #666; font-style: italic; font-size: 0.9rem;">
+        "Let’s cheer for our team and celebrate the true spirit of cricket!"
+    </div>
+</div>
+
+<div class="waves">
+    <svg class="waves-svg" viewBox="0 24 150 28" preserveAspectRatio="none">
+    <defs><path id="gentle-wave" d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z" /></defs>
+    <g class="parallax">
+        <use xlink:href="#gentle-wave" x="48" y="0" fill="rgba(0,168,204,0.7)" />
+        <use xlink:href="#gentle-wave" x="48" y="3" fill="rgba(0,136,170,0.5)" />
+        <use xlink:href="#gentle-wave" x="48" y="5" fill="rgba(0,102,136,0.3)" />
+    </g>
+    </svg>
+</div>
+
+<script>
+const starfield = document.getElementById("starfield");
+for (let i = 0; i < 150; i++) {
+    const star = document.createElement("div");
+    star.className = "star";
+    star.style.left = `${Math.random() * 100}%`;
+    star.style.top = `${Math.random() * 100}%`;
+    star.style.width = star.style.height = `${Math.random() * 2 + 1}px`;
+    star.style.setProperty('--duration', `${Math.random() * 3 + 2}s`);
+    star.style.setProperty('--delay', `${Math.random() * 5}s`);
+    starfield.appendChild(star);
+}
+</script>
+</body>
+</html>
+
