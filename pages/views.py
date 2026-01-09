@@ -119,8 +119,9 @@ def marathon_list_view(request):
             'runners': runners # Already sorted by rank
         })
 
-    # Sort groups alphabetically
-    grouped_data.sort(key=lambda x: x['category_name'])
+    # Sort groups by Start Time (Earliest First), then Alphabetical
+    # We use str() to safely handle time comparison
+    grouped_data.sort(key=lambda x: (str(x['start_time']), x['category_name']))
 
     return render(request, 'pages/marathon_list.html', {
         'overall': all_runners,
