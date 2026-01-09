@@ -21,5 +21,4 @@ staticfiles/staticfiles.json
 # data files
 *.csv
 pages/templates/pages/rules2.html
-index.html
 
