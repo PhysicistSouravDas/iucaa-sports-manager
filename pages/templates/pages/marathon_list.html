@@ -112,7 +112,10 @@ body { background: radial-gradient(circle at bottom center, #1a1a2e 0%, #000000 
             <tbody>
                 {% for p in overall %}
                 <tr>
+		    {% comment %}
                     <td class="rank-col {% if forloop.counter == 1 %}rank-1{% elif forloop.counter == 2 %}rank-2{% elif forloop.counter == 3 %}rank-3{% endif %}">
+		    {% endcomment %}
+		    <td class="rank-col">
                         {{ forloop.counter }}
                     </td>
                     <td class="bib-col">
@@ -141,7 +144,12 @@ body { background: radial-gradient(circle at bottom center, #1a1a2e 0%, #000000 
     <div id="view-category" class="view-section">
         {% for group in grouped_data %}
             <div class="cat-header">
-                <span>{{ group.category_name }}</span>
+                <span>
+		    {{ group.category_name }}
+                    <span style="color: #ccc; font-size: 0.85rem; margin-left: 5px;">
+		        {% if "Rising" in group.category_name %}[2KM]{% elif "Terrific" in group.category_name %}[3KM]{% else %}[5KM]{% endif %}
+		    </span>
+		</span>
                 {% if group.start_time %}
                     <span class="start-time-badge">Start: {{ group.start_time|time:"H:i:s" }}</span>
                 {% endif %}
@@ -159,8 +167,20 @@ body { background: radial-gradient(circle at bottom center, #1a1a2e 0%, #000000 
                 <tbody>
                     {% for p in group.runners %}
                     <tr>
-			<td class="rank-col {% if forloop.counter == 1 %}rank-1{% elif forloop.counter == 2 %}rank-2{% elif forloop.counter == 3 %}rank-3{% endif %}">
+			<td class="rank-col {% if forloop.counter == 1 or p.name == 'Asmi More' or p.name == 'Harsha K H' or p.name == 'Veena Srianand' %}rank-1{% elif forloop.counter == 2 %}rank-2{% endif %}">
                             {{ forloop.counter }}
+			    {% if p.name == 'Asmi More' %}
+				<span style="font-size:1.1rem; vertical-align: middle; margin-left: 2px;" title="Girls Winner">👧</span>
+			    {% elif p.name == 'Harsha K H' or p.name == 'Veena Srianand' %}
+				<span style="font-size:1.1rem; vertical-align: middle; margin-left: 2px;" title="Women's Winner">👩</span>
+				{% comment %}
+				<span style="font-size: 0.7rem; vertical-align: middle;">🏆</span>
+				{% endcomment %}
+				{% comment %}
+				<span style="color: #ff69b4; font-size: 1.5rem; font-weight: bold; vertical-align: middle; margin-left: 2px;" title="Women's Winner">♀</span>
+				{% endcomment %}
+
+			    {% endif %}
                         </td>
                         <td class="bib-col">
                             {{ p.bib }}
