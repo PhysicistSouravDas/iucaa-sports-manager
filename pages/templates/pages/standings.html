@@ -10,22 +10,22 @@
 <style>
     body { background: #121212; color: #eee; font-family: "Poppins", sans-serif; padding: 20px; }
     h1 { text-align: center; color: #4db8ff; margin-bottom: 30px; }
-    
+
     .group-container { margin-bottom: 40px; }
-    .group-title { 
-        font-size: 1.2rem; color: #ffd700; border-left: 4px solid #ffd700; 
-        padding-left: 10px; margin-bottom: 10px; 
+    .group-title {
+        font-size: 1.2rem; color: #ffd700; border-left: 4px solid #ffd700;
+        padding-left: 10px; margin-bottom: 10px;
     }
-    
+
     table { width: 100%; border-collapse: collapse; background: #1e1e1e; border-radius: 8px; overflow: hidden; }
     th { background: #333; color: #aaa; font-size: 0.8rem; text-align: center; padding: 10px; }
     th.left { text-align: left; }
     td { padding: 12px 10px; border-bottom: 1px solid #2a2a2a; text-align: center; font-size: 0.9rem; }
     td.left { text-align: left; font-weight: 600; color: #fff; }
-    
+
     /* Highlight the Points Column */
     td:last-child { color: #4db8ff; font-weight: bold; background: rgba(77, 184, 255, 0.1); }
-    
+
     .loading { text-align: center; color: #666; margin-top: 50px; }
     .back-btn { display: block; width: fit-content; margin: 0 auto 20px auto; color: #888; text-decoration: none; font-size: 0.9rem; }
     /* Qualified Row Highlighting */
@@ -65,14 +65,14 @@ async function loadStandings() {
         // 1. Loop through Categories (Men Singles, Women Singles, etc.)
         Object.keys(data).forEach(category => {
             const groups = data[category];
-            
+
             // Create a Section for the Category
             let categoryHTML = `<h2 style="color:#fff; margin-top:40px; border-bottom:1px solid #333; padding-bottom:10px;">${category}</h2>`;
-            
+
             // 2. Loop through Groups inside this Category (Group A, Group B)
             Object.keys(groups).forEach(groupName => {
                 const players = groups[groupName];
-                
+
                 let rows = "";
                 players.forEach((p, i) => {
 		    let rowClass = "";
@@ -101,6 +101,7 @@ async function loadStandings() {
                         <td>${p.P}</td>
                         <td>${p.W}</td>
                         <td>${p.L}</td>
+			<td style="color: #aaa;">${p.PD > 0 ? '+' : ''}${p.PD}</td>
                         <td>${p.Pts}</td>
                     </tr>`;
                 });
@@ -115,6 +116,7 @@ async function loadStandings() {
                                     <th width="10%">P</th>
                                     <th width="10%">W</th>
                                     <th width="10%">L</th>
+	                            <th width="10%">PD</th>
                                     <th width="10%">Pts</th>
                                 </tr>
                             </thead>
@@ -123,7 +125,7 @@ async function loadStandings() {
                     </div>
                 `;
             });
-            
+
             container.innerHTML += categoryHTML;
         });
 
