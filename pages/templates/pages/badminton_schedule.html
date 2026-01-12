@@ -31,6 +31,7 @@ body { background: radial-gradient(circle at bottom center, #1a1a2e 0%, #000000 
 .match-table td { padding: 10px 8px; text-align: left; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
 .vs-badge { color: #ffcc00; font-weight: bold; font-style: italic; margin: 0 4px; font-size: 0.8rem; }
 .time-slot { font-family: 'Courier New', monospace; color: #4db8ff; font-weight: 600; width: 60px; }
+.match-id { font-size: 0.65rem; color: #666; font-family: 'Courier New', monospace; margin-top: 2px; letter-spacing: 0.5px; }
 .cat-badge { display: inline-block; padding: 2px 6px; border-radius: 4px; background: rgba(255,255,255,0.1); font-size: 0.7rem; color: #ccc; margin-top: 4px; margin-left: 5px; }
 .round-badge { display: inline-block; padding: 2px 6px; border-radius: 4px; background: #ff5722; font-size: 0.7rem; color: #fff; font-weight: bold; text-transform: uppercase; margin-left: 5px; vertical-align: middle; }
 /* Special Style for Finals */
@@ -77,7 +78,10 @@ body { background: radial-gradient(circle at bottom center, #1a1a2e 0%, #000000 
                 <tbody>
                     {% for m in day.matches %}
 		    <tr {% if m.status == "cancelled" %} style="text-decoration: line-through;" {% endif %}>
-                        <td class="time-slot">{{ m.scheduled_time|time:"H:i" }}</td>
+                        <td class="time-slot">
+			    {{ m.scheduled_time|time:"H:i" }}
+			    <div class="match-id">#{{ m.match_id|slice:"-3:"|add:0 }}</div>
+			</td>
                         <td>
                             <span class="match-name">
                                 {{ m.get_player1_display }}
