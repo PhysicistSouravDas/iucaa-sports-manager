@@ -131,3 +131,9 @@ def marathon_list_view(request):
 def cricket_team_view(request):
     return render(request, 'pages/cricket_team.html')
 
+def carrom_standings_pdf(request):
+    """
+    Serve the static PDF links page for Carrom.
+    """
+    return render(request, 'pages/carrom_standings_pdf.html')
+

@@ -8,6 +8,7 @@ from .views import (
     standings,
     tt_standings,
     carrom_standings,
+    carrom_standings_pdf,
     marathon_list_view,
     cricket_team_view,
 )
@@ -25,5 +26,6 @@ urlpatterns = [
     path('standings/', standings, name='standings'),
     path('standings/tabletennis/', tt_standings, name='tt-standings'),
     path('standings/carrom/', carrom_standings, name='carrom-standings'),
+    path('standings/carrom-pdf/', carrom_standings_pdf, name='carrom-standings-pdf')
 ]
 
