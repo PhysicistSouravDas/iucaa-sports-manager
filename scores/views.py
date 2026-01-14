@@ -454,57 +454,87 @@ def badminton_schedule(request):
     """
     Displays the full Badminton schedule, grouped by date.
     Handles 'No Match' days with special messages (hard-coded).
+    Displays Badminton schedule separated by Fixtures (Upcoming) and Results (Completed).
     """
-    # 1. fetch all matches, ordered by Date and Time
-    matches = BadmintonMatch.objects.all().order_by('scheduled_date', 'scheduled_time')
+    # 1. fetch all matches
+    all_matches = BadmintonMatch.objects.all()
 
-    if not matches.exists():
-        return render(request, 'pages/badminton_schedule.html', {'schedule': []})
+    # 2. Split QuerySets
+    # Completed: Status is 'completed' or 'walkover' (Results Tab) - Sort Descending (Newest First)
+    completed_qs = all_matches.filter(status__in=['completed', 'walkover']).order_by('-scheduled_date', '-scheduled_time')
 
-    # 2. define special dates (holidays/events)
+    # Upcoming: Keeping all matches, but matches done are greyed out
+    upcoming_qs = all_matches.order_by('scheduled_date', 'scheduled_time')
+
+    # 3. define special dates (holidays/events)
     # we can move this to a database model later TODO
     SPECIAL_EVENTS = {
         date(2025, 12, 28): "IUCAA FOUNDATION DAY",
         date(2025, 12, 29): "IUCAA FOUNDATION DAY LECTURE",
     }
 
-    # 3. Determine Date Range (First Match to Last Match)
-    start_date = matches.first().scheduled_date
-    end_date = matches.last().scheduled_date
+    # Helper function to group matches by date
+    def group_matches_by_date(queryset, include_empty_special_days=False):
+        # Quick exit if no matches and no special days needed
+        if not queryset.exists() and not include_empty_special_days:
+            return []
 
-    # 4. Build the schedule list
-    schedule_data = []
-    current_date = start_date
+        grouped_data = []
 
-    while current_date <= end_date:
-        # get matches for this specific day
-        day_matches = matches.filter(scheduled_date=current_date)
+        # Determine Start and End dates
+        if queryset.exists():
+            start_d = queryset.first().scheduled_date
+            end_d = queryset.last().scheduled_date
 
-        day_info = {
-            'date': current_date,
-            'matches': day_matches,
-            'is_special': False,
-            'message': "",
-        }
+            # Safety check for None dates
+            if not start_d or not end_d:
+                return []
 
-        # if no matches, check if it is a special event
-        if not day_matches.exists():
-            if current_date in SPECIAL_EVENTS:
-                day_info['is_special'] = True
-                day_info['message'] = SPECIAL_EVENTS[current_date]
-            else:
-                # if it is just an empty day with no event, we might skip it
-                # or show "Rest Day". Let's skip empty days for now to keep it clean.
-                pass
+            # Ensure we loop from Earliest -> Latest (Min to Max)
+            if start_d > end_d:
+                start_d, end_d = end_d, start_d
 
-        # only add to list if there are matches OR it's a special event
-        if day_matches.exists() or day_info['is_special']:
-            schedule_data.append(day_info)
+            # Loop through the dates
+            curr = start_d
+            while curr <= end_d:
+                day_matches = queryset.filter(scheduled_date=curr)
 
-        # move to next day
-        current_date += timedelta(days=1)
+                day_info = {
+                    'date': curr,
+                    'matches': day_matches,
+                    'is_special': False,
+                    'message': ""
+                }
 
-    return render(request, 'pages/badminton_schedule.html', {'schedule': schedule_data})
+                if not day_matches.exists():
+                    if curr in SPECIAL_EVENTS:
+                        day_info['is_special'] = True
+                        day_info['message'] = SPECIAL_EVENTS[curr]
+
+                if day_matches.exists() or (include_empty_special_days and day_info['is_special']):
+                    grouped_data.append(day_info)
+
+                curr += timedelta(days=1)
+
+            # For Results, we usually want the list reversed (Newest Date First)
+            # The loop above builds chronologically.
+            return grouped_data
+
+    # Build the lists
+    # For upcoming, we want special events to show up
+    upcoming_data = group_matches_by_date(upcoming_qs, include_empty_special_days=True)
+
+    # For results, we just want dates with matches, and we want to reverse the list (Dec 25 before Dec 24)
+    completed_data = group_matches_by_date(completed_qs, include_empty_special_days=False)
+    completed_data.reverse()
+
+    return render(request, 'pages/badminton_schedule.html', {
+        'upcoming_schedule': upcoming_data,
+        'completed_schedule': completed_data,
+        'has_upcoming': len(upcoming_data) > 0,
+        'has_results': len(completed_data) > 0
+    })
+
 
 @api_view(['GET'])
 def tabletennis_standings_api(request):

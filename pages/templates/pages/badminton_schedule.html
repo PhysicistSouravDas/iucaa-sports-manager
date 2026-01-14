@@ -36,6 +36,14 @@ body { background: radial-gradient(circle at bottom center, #1a1a2e 0%, #000000 
 .round-badge { display: inline-block; padding: 2px 6px; border-radius: 4px; background: #ff5722; font-size: 0.7rem; color: #fff; font-weight: bold; text-transform: uppercase; margin-left: 5px; vertical-align: middle; }
 /* Special Style for Finals */
 .round-final { background: linear-gradient(135deg, #ffd700, #ffb300); color: #000; box-shadow: 0 0 8px rgba(255, 215, 0, 0.4); }
+/* Score Style */
+.score-box { margin-top: 5px; font-family: monospace; color: #ffd700; background: rgba(0,0,0,0.3); display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 0.85rem; border: 1px solid rgba(255, 215, 0, 0.3); }
+/* Tabs */
+.tabs { display: flex; justify-content: center; gap: 10px; margin-bottom: 20px; }
+.tab-btn { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #aaa; padding: 10px 20px; border-radius: 20px; cursor: pointer; font-family: "Poppins", sans-serif; font-weight: 600; transition: all 0.3s ease; }
+.tab-btn.active { background: #4db8ff; color: #000; box-shadow: 0 0 15px rgba(77, 184, 255, 0.4); border-color: #4db8ff; }
+.tab-content { display: none; animation: fadeIn 0.5s; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 .seed-badge { font-size: 0.7rem; color: #aaa; border: 1px solid #444; padding: 0 4px; border-radius: 3px; margin-left: 6px; vertical-align: middle; font-weight: normal; }
 .match-name { display: block; font-size: 0.95rem; }
 .no-match-card { padding: 20px; background: rgba(255,50,50,0.1); border-radius: 8px; color: #ff9999; font-weight: bold; font-size: 0.9rem; margin-top: 10px; }
@@ -66,55 +74,106 @@ body { background: radial-gradient(circle at bottom center, #1a1a2e 0%, #000000 
         <a href="/" style="color:#4db8ff; font-size:1.1rem; text-decoration:none; border-bottom:1px solid rgba(77,184,255,0.5);">&larr; Back to Home</a>
     </div>
 
-    {% for day in schedule %}
+    <div class="tabs">
+        <button class="tab-btn active" onclick="openTab(event, 'fixtures')">Fixtures</button>
+        <button class="tab-btn" onclick="openTab(event, 'results')">Results</button>
+    </div>
 
-        {% if day.is_special %}
-            <div class="date-header">{{ day.date|date:"d M (D)" }}</div>
-            <div class="no-match-card">{{ day.message }}</div>
-
+    <div id="fixtures" class="tab-content" style="display: block;">
+        {% if upcoming_schedule %}
+            {% for day in upcoming_schedule %}
+                {% if day.is_special %}
+                    <div class="date-header">{{ day.date|date:"d M (D)" }}</div>
+                    <div class="no-match-card">{{ day.message }}</div>
+                {% else %}
+                    <div class="date-header">{{ day.date|date:"d M (D)" }}</div>
+                    <table class="match-table">
+                        <tbody>
+                            {% for m in day.matches %}
+			    <tr {% if m.status == "cancelled" %} style="text-decoration: line-through;" {% elif m.status == "completed" or m.status == "walkover" %} style="opacity: 0.5; background: rgba(0,0,0,0.2);" {% endif %}>
+                                <td class="time-slot">
+                                    {{ m.scheduled_time|time:"H:i" }}
+                                    <div class="match-id">#{{ m.match_id|slice:"-3:"|add:0 }}</div>
+                                </td>
+                                <td>
+                                    <span class="match-name">
+                                        {{ m.get_player1_display }}
+                                        {% if m.player1_name %}{% if m.player1 or m.player1_a %}<span class="seed-badge">{{ m.player1_name }}</span>{% endif %}{% endif %}
+                                        <span class="vs-badge">VS</span>
+                                        {{ m.get_player2_display }}
+                                        {% if m.player2_name %}{% if m.player2 or m.player2_a %}<span class="seed-badge">{{ m.player2_name }}</span>{% endif %}{% endif %}
+                                    </span>
+                                    <span class="cat-badge">
+                                        {{ m.get_category_display }}
+                                        {% if m.round == 'league' and m.group %}({{ m.group }}){% endif %}
+                                    </span>
+                                    {% if m.round != 'league' %}
+                                        <span class="round-badge {% if m.round == 'final' %}round-final{% endif %}">{{ m.get_round_display }}</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% endif %}
+            {% endfor %}
         {% else %}
-            <div class="date-header">{{ day.date|date:"d M (D)" }}</div>
-            <table class="match-table">
-                <tbody>
-                    {% for m in day.matches %}
-		    <tr {% if m.status == "cancelled" %} style="text-decoration: line-through;" {% endif %}>
-                        <td class="time-slot">
-			    {{ m.scheduled_time|time:"H:i" }}
-			    <div class="match-id">#{{ m.match_id|slice:"-3:"|add:0 }}</div>
-			</td>
-                        <td>
-                            <span class="match-name">
-                                {{ m.get_player1_display }}
-				{% if m.player1_name %}
-				    {% if m.player1 or m.player1_a %}
-                                        <span class="seed-badge">{{ m.player1_name }}</span>
-                                    {% endif %}
-                                {% endif %}
-                                <span class="vs-badge">VS</span>
-                                {{ m.get_player2_display }}
-				{% if m.player2_name %}
-				    {% if m.player2 or m.player2_a %}
-                                        <span class="seed-badge">{{ m.player2_name }}</span>
-                                    {% endif %}
-                                {% endif %}
-                            </span>
-                            <span class="cat-badge">
-                                {{ m.get_category_display }}
-				{% if m.round == 'league' and m.group %}({{ m.group }}){% endif %}
-                            </span>
-			    {% if m.round != 'league' %}
-                                <span class="round-badge {% if m.round == 'final' %}round-final{% endif %}">
-                                    {{ m.get_round_display }}
-                                </span>
-                            {% endif %}
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+             <div style="padding:40px; color:#888; border:2px dashed #444; margin-top:20px; border-radius:12px;">
+		{% comment %}
+                <h3>🏆 Tournament Concluded</h3>
+                <p>All scheduled matches have been played.</p>
+		{% endcomment %}
+		<h3>No Matches Found</h3>
+		<p>The schedule is currently empty.</p>
+             </div>
         {% endif %}
+    </div>
 
-    {% endfor %}
+    <div id="results" class="tab-content">
+        {% if completed_schedule %}
+            {% for day in completed_schedule %}
+                <div class="date-header" style="border-left-color: #28a745; background: rgba(40, 167, 69, 0.15);">{{ day.date|date:"d M (D)" }}</div>
+                <table class="match-table">
+                    <tbody>
+                        {% for m in day.matches %}
+                        <tr>
+                            <td class="time-slot" style="color:#aaa;">
+                                <div class="match-id">#{{ m.match_id|slice:"-3:"|add:0 }}</div>
+                                <div style="font-size:0.6rem; opacity:0.7;">END</div>
+                            </td>
+                            <td>
+                                <div class="match-name">
+                                    <span {% if m.winner == m.player1 or m.winner == m.player1_a %}style="color:#4db8ff; font-weight:600;"{% endif %}>
+                                        {{ m.get_player1_display }}
+                                    </span>
+                                    <span style="font-size:0.8rem; color:#666; margin:0 3px;">vs</span>
+                                    <span {% if m.winner == m.player2 or m.winner == m.player2_a %}style="color:#4db8ff; font-weight:600;"{% endif %}>
+                                        {{ m.get_player2_display }}
+                                    </span>
+                                </div>
+                                <div class="score-box">{{ m.score|default:"Score N/A" }}</div>
+
+                                <div style="margin-top:2px;">
+                                    <span class="cat-badge">{{ m.get_category_display }}</span>
+                                    {% if m.round != 'league' %}
+                                        <span class="round-badge">{{ m.get_round_display }}</span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% endfor %}
+        {% else %}
+            <div style="padding:40px; color:#666;">No matches completed yet.</div>
+        {% endif %}
+    </div>
+
+    <div class="tabs" style="margin-top: 40px;">
+        <button class="tab-btn active" onclick="openTab(event, 'fixtures')">Fixtures</button>
+        <button class="tab-btn" onclick="openTab(event, 'results')">Results</button>
+    </div>
 
     <div style="margin-top: 30px; margin-bottom: 20px; font-style: italic; color: #888;">Updated: 2025-26 Edition</div>
     <div style="margin-top:25px;"><a href="/" style="color:#4db8ff; font-size:1.1rem; text-decoration:none; border-bottom:1px solid rgba(77,184,255,0.5);">&larr; Back to Home</a></div>
@@ -137,6 +196,32 @@ for (let i = 0; i < 150; i++) {
     star.style.setProperty('--delay', `${Math.random() * 5}s`);
     starfield.appendChild(star);
 }
+
+function openTab(evt, tabName) {
+    var i, x;
+    x = document.getElementsByClassName("tab-content");
+    for (i = 0; i < x.length; i++) {
+        x[i].style.display = "none";
+    }
+
+    // sync buttons: highlight both top and bottom buttons with sync
+    var tablinks = document.getElementsByClassName("tab-btn");
+    for (i = 0; i < tablinks.length; i++) {
+        tablinks[i].classList.remove("active");
+	// check if this button is meant for the clicked tab (by checking onclick text)
+	if (tablinks[i].getAttribute("onclick").includes("'" + tabName + "'")) {
+	    tablinks[i].classList.add("active");
+	}
+    }
+    document.getElementById(tabName).style.display = "block";
+}
+
+// Auto-switch to Results if no Upcoming matches
+{% if not has_upcoming and has_results %}
+    document.addEventListener("DOMContentLoaded", function() {
+        document.querySelector("button[onclick*='results']").click();
+    });
+{% endif %}
 </script>
 </body>
 </html>
