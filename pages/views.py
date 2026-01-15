@@ -155,33 +155,48 @@ def hall_of_fame(request):
     badminton_finals = BadmintonMatch.objects.filter(round='final', status='completed')
 
     for m in badminton_finals:
-        winner_name = "Unknown"
-        runner_up_name = "Unknown"
+        # construct full team names (handling doubles)
+        # team 1
+        t1_name = m.player1_a.name if m.player1_a else m.player1_name
+        if m.player1_b:
+            t1_name += f" & {m.player1_b.name}"
 
-        # determine winner name
+        # team 2
+        t2_name = m.player2_a.name if m.player2_a else m.player2_name
+        if m.player2_b:
+            t2_name += f" & {m.player2_b.name}"
+
+        # determine winner (check which team the winner belongs to)
+        final_winner = "Unknown"
+        final_runner = "Unknown"
+        is_team1_winner = False
+
         if m.winner:
-            winner_name = m.winner_name
+            # check if the winner ID matches anyone in Team 1
+            p1a_id = m.player1_a.id if m.player1_a else -1
+            p1b_id = m.player1_b.id if m.player1_b else -1
+            if m.winner.id == p1a_id or m.winner.id == p1b_id:
+                is_team1_winner = True
         elif m.winner_name:
-            winner_name = m.winner_name
+            # fallback: check if winner string is part of team 1 name
+            if m.winner_name in t1_name:
+                is_team1_winner = True
 
-        # determine runner-up (the player who is not the winner)
-        # check player 1
-        p1 = m.player1_a.name if m.player1_a else m.player1_name
-        # check player 2
-        p2 = m.player2_a.name if m.player2_a else m.player2_name
-
-        # logic: if winner is P1, then runner-up is P2, and vice versa
-        if winner_name == p1:
-            runner_up_name = p2
-        elif winner_name == p2:
-            runner_up_name = p1
+        # assign final strings
+        if is_team1_winner:
+            final_winner = t1_name
+            final_runner = t2_name
+        else:
+            # if Team 1 didn't win, assume Team 2 won
+            final_winner = t2_name
+            final_runner = t1_name
 
         # add to list
         winners_list.append({
             'sport': 'Badminton',
             'category': m.get_category_display(),
-            'winner': winner_name,
-            'runner_up': runner_up_name,
+            'winner': final_winner,
+            'runner_up': final_runner,
             'score': m.score,
         })
 

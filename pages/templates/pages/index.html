@@ -438,6 +438,56 @@ body {
     transform: scale(1.03);
     background: rgba(255, 200, 0, 0.2);
 }
+/* ---------- HALL OF FAME BANNER ---------- */
+.hof-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    /* Golden Glass Effect */
+    background: linear-gradient(135deg, rgba(255, 215, 0, 0.1), rgba(255, 215, 0, 0.05));
+    border: 1px solid rgba(255, 215, 0, 0.3);
+    padding: 15px 25px;
+    border-radius: 16px;
+    width: 100%; /* Occupy full width relative to container padding */
+    margin: 15px auto;
+    text-decoration: none;
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: blur(5px);
+}
+
+.hof-banner:hover {
+    transform: translateY(-3px) scale(1.02);
+    /* Shiny Gold Glow */
+    box-shadow: 0 0 30px rgba(255, 215, 0, 0.25);
+    border-color: #ffd700;
+    background: linear-gradient(135deg, rgba(255, 215, 0, 0.2), rgba(255, 215, 0, 0.1));
+}
+
+.hof-text { text-align: left; margin-left: 15px; flex-grow: 1; }
+
+.hof-title {
+    display: block;
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: #ffd700; /* Gold Text */
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    text-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+}
+
+.hof-sub { display: block; font-size: 0.85rem; color: #fff; opacity: 0.8; margin-top: 2px; }
+
+.hof-icon { font-size: 2.2rem; filter: drop-shadow(0 0 8px rgba(255,215,0,0.4)); animation: float-trophy 3s ease-in-out infinite; }
+
+.hof-arrow { font-size: 1.5rem; color: #ffd700; opacity: 0.7; transition: transform 0.3s; }
+.hof-banner:hover .hof-arrow { transform: translateX(5px); opacity: 1; }
+
+@keyframes float-trophy {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+}
 </style>
 </head>
 
@@ -456,6 +506,15 @@ body {
     <a href="{% url 'pages:cricket-team' %}" class="notice-banner">
         <span style="font-size: 1.2rem;">🏏</span>
         <span><strong>Triangular Cricket Matches</strong><br>SPPU Ground • 10th Jan 2026, 08:00 AM</span>
+    </a>
+
+    <a href="{% url 'pages:hall-of-fame' %}" class="hof-banner">
+        <span class="hof-icon">🏆</span>
+        <div class="hof-text">
+            <span class="hof-title">Hall of Fame</span>
+            <span class="hof-sub">View Winners & Results</span>
+        </div>
+        <span class="hof-arrow">→</span>
     </a>
 
     <div style="margin-bottom: 25px;">
