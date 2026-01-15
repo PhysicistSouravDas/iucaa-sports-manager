@@ -11,6 +11,7 @@ from .views import (
     carrom_standings_pdf,
     marathon_list_view,
     cricket_team_view,
+    hall_of_fame,
 )
 
 app_name = 'pages'
@@ -26,6 +27,8 @@ urlpatterns = [
     path('standings/', standings, name='standings'),
     path('standings/tabletennis/', tt_standings, name='tt-standings'),
     path('standings/carrom/', carrom_standings, name='carrom-standings'),
-    path('standings/carrom-pdf/', carrom_standings_pdf, name='carrom-standings-pdf')
+    path('standings/carrom-pdf/', carrom_standings_pdf, name='carrom-standings-pdf'),
+    # hall of fame
+    path('winners/', hall_of_fame, name='hall-of-fame'),
 ]
 

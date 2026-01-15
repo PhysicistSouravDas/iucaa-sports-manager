@@ -1,0 +1,134 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hall of Fame | IUCAA Sports</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+    /* ---------- BASE & BACKGROUND ---------- */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: radial-gradient(circle at bottom center, #1a1a2e 0%, #000000 100%); color: #f1f1f1; font-family: "Poppins", sans-serif; min-height: 100vh; overflow-x: hidden; position: relative; }
+
+    /* ---------- STARFIELD ---------- */
+    #starfield { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+    .star { position: absolute; background: white; border-radius: 50%; opacity: 0.8; animation: twinkle var(--duration) ease-in-out infinite; animation-delay: var(--delay); }
+    @keyframes twinkle { 0%, 100% { opacity: 0.2; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.2); box-shadow: 0 0 4px white; } }
+
+    /* ---------- CONTAINER ---------- */
+    .container { max-width: 1000px; width: 95%; margin: 0 auto; padding: 40px 20px; position: relative; z-index: 10; text-align: center; padding-bottom: 100px; }
+
+    h1 { font-size: 2.5rem; font-weight: 800; color: #ffd700; text-transform: uppercase; letter-spacing: 2px; text-shadow: 0 0 20px rgba(255, 215, 0, 0.4); margin-bottom: 5px; }
+    .subtitle { color: #888; margin-bottom: 50px; font-size: 1rem; }
+
+    /* ---------- WINNERS GRID ---------- */
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; justify-content: center; }
+
+    /* ---------- WINNER CARD ---------- */
+    .card {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 20px;
+        padding: 30px 20px;
+        position: relative;
+        overflow: hidden;
+        backdrop-filter: blur(10px);
+        transition: transform 0.3s ease, border-color 0.3s ease;
+    }
+    .card:hover { transform: translateY(-5px); border-color: #ffd700; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+
+    /* Sport Badge */
+    .sport-badge { position: absolute; top: 15px; right: 15px; background: rgba(255, 255, 255, 0.1); padding: 4px 10px; border-radius: 12px; font-size: 0.7rem; color: #aaa; text-transform: uppercase; letter-spacing: 1px; }
+
+    /* Category */
+    .category { color: #4db8ff; font-weight: 600; text-transform: uppercase; font-size: 0.9rem; margin-bottom: 20px; letter-spacing: 1px; }
+
+    /* Gold Winner */
+    .gold-section { margin-bottom: 25px; }
+    .medal-icon { font-size: 1.5rem; margin-bottom: 5px; display: block; }
+    .winner-name { font-size: 1.6rem; font-weight: 800; color: #ffd700; line-height: 1.2; text-shadow: 0 0 10px rgba(255, 215, 0, 0.2); }
+
+    /* Silver Runner Up */
+    .silver-section { border-top: 1px solid rgba(255,255,255,0.1); padding-top: 15px; margin-top: 15px; }
+    .runner-label { font-size: 0.75rem; color: #888; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
+    .runner-name { font-size: 1.1rem; color: #c0c0c0; font-weight: 600; }
+
+    /* Score */
+    .score { margin-top: 10px; display: inline-block; background: rgba(0,0,0,0.3); padding: 4px 12px; border-radius: 4px; font-family: monospace; color: #aaa; font-size: 0.8rem; border: 1px solid rgba(255,255,255,0.05); }
+
+    /* Empty State */
+    .empty-state { grid-column: 1 / -1; padding: 60px; color: #666; border: 2px dashed #333; border-radius: 20px; }
+
+    .back-btn { display: inline-block; margin-top: 50px; color: #4db8ff; text-decoration: none; border-bottom: 1px solid rgba(77, 184, 255, 0.5); transition: color 0.3s; }
+    .back-btn:hover { color: #fff; }
+
+    /* Waves */
+    .waves { position: fixed; bottom: 0; left: 0; width: 100%; height: 12vh; z-index: 5; pointer-events: none; }
+    .parallax > use { animation: move-forever 25s infinite linear; }
+    .parallax > use:nth-child(1) { animation-delay: -2s; animation-duration: 7s; fill: rgba(0, 168, 204, 0.7); }
+    @keyframes move-forever { 0% { transform: translate3d(-90px, 0, 0); } 100% { transform: translate3d(85px, 0, 0); } }
+
+</style>
+</head>
+<body>
+<div id="starfield"></div>
+
+<div class="container">
+    <h1>Hall of Fame</h1>
+    <div class="subtitle">Celebrating the Champions of 2025–26</div>
+
+    <div class="grid">
+        {% if winners %}
+            {% for w in winners %}
+            <div class="card">
+                <div class="sport-badge">{{ w.sport }}</div>
+                <div class="category">{{ w.category }}</div>
+
+                <div class="gold-section">
+                    <span class="medal-icon">🥇</span>
+                    <div class="winner-name">{{ w.winner }}</div>
+                </div>
+
+                <div class="silver-section">
+                    <div class="runner-label">Runner Up 🥈</div>
+                    <div class="runner-name">{{ w.runner_up }}</div>
+                    {% if w.score %}
+                        <div class="score">{{ w.score }}</div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state">
+                <h2>🏆</h2>
+                <p>No champions crowned yet.</p>
+                <p style="font-size:0.9rem; margin-top:10px;">Check back after the finals!</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <a href="/" class="back-btn">&larr; Back to Home</a>
+</div>
+
+<div class="waves">
+    <svg class="waves-svg" viewBox="0 24 150 28" preserveAspectRatio="none"><defs><path id="gentle-wave" d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z" /></defs>
+    <g class="parallax"><use xlink:href="#gentle-wave" x="48" y="0" fill="rgba(0,168,204,0.7)" /></g></svg>
+</div>
+
+<script>
+    const starfield = document.getElementById("starfield");
+    for (let i = 0; i < 150; i++) {
+        const star = document.createElement("div");
+        star.className = "star";
+        star.style.left = `${Math.random() * 100}%`;
+        star.style.top = `${Math.random() * 100}%`;
+        star.style.width = star.style.height = `${Math.random() * 2}px`;
+        star.style.setProperty('--duration', `${Math.random() * 3 + 2}s`);
+        star.style.setProperty('--delay', `${Math.random() * 5}s`);
+        starfield.appendChild(star);
+    }
+</script>
+</body>
+</html>
+

@@ -2,7 +2,14 @@ from django.shortcuts import render
 import os
 from django.conf import settings
 
-from scores.models import MarathonParticipant
+from scores.models import (
+    BadmintonMatch,
+    TableTennisMatch,
+    CarromMatch,
+    ChessMatch,
+    MarathonParticipant,
+)
+from django.db.models import Q
 
 # Create your views here.
 def homeview(request):
@@ -136,4 +143,47 @@ def carrom_standings_pdf(request):
     Serve the static PDF links page for Carrom.
     """
     return render(request, 'pages/carrom_standings_pdf.html')
+
+def hall_of_fame(request):
+    """
+    Fetches winners and runners-up from all completed Finals.
+    """
+    winners_list = []
+
+    # badminton
+    # fetch all completed finals
+    badminton_finals = BadmintonMatch.objects.filter(round='final', status='completed')
+
+    for m in badminton_finals:
+        winner_name = "Unknown"
+        runner_up_name = "Unknown"
+
+        # determine winner name
+        if m.winner:
+            winner_name = m.winner_name
+        elif m.winner_name:
+            winner_name = m.winner_name
+
+        # determine runner-up (the player who is not the winner)
+        # check player 1
+        p1 = m.player1_a.name if m.player1_a else m.player1_name
+        # check player 2
+        p2 = m.player2_a.name if m.player2_a else m.player2_name
+
+        # logic: if winner is P1, then runner-up is P2, and vice versa
+        if winner_name == p1:
+            runner_up_name = p2
+        elif winner_name == p2:
+            runner_up_name = p1
+
+        # add to list
+        winners_list.append({
+            'sport': 'Badminton',
+            'category': m.get_category_display(),
+            'winner': winner_name,
+            'runner_up': runner_up_name,
+            'score': m.score,
+        })
+
+    return render(request, 'pages/hall_of_fame.html', {'winners': winners_list})
 
