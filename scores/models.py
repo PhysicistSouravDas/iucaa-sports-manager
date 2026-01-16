@@ -60,6 +60,9 @@ class BadmintonMatch(models.Model):
         ('BS', 'Boys Singles'),
         ('GS', 'Girls Singles'),
         ('VS', 'Veterans Singles'),
+        # Allstar categories
+        ('JA', 'Junior Allstar'),
+        ('SA', 'Senior Allstar'),
     ]
 
     STATUS_CHOICES = [
