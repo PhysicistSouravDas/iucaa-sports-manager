@@ -200,5 +200,81 @@ def hall_of_fame(request):
             'score': m.score,
         })
 
+    # Table-tennis
+    tt_finals = TableTennisMatch.objects.filter(round='final', status='completed')
+
+    for m in tt_finals:
+        # Team 1
+        t1_name = m.player1_a.name if m.player1_a else m.player1_name
+        if m.player1_b:
+            t1_name += f" & {m.player1_b.name}"
+
+        # Team 2
+        t2_name = m.player2_a.name if m.player2_a else m.player2_name
+        if m.player2_b:
+            t2_name += f" & {m.player2_b.name}"
+
+        final_winner = "Unknown"
+        final_runner = "Unknown"
+        is_team1_winner = False
+
+        if m.winner:
+            p1a_id = m.player1_a.id if m.player1_a else -1
+            p1b_id = m.player1_b.id if m.player1_b else -1
+            if m.winner.id == p1a_id or m.winner.id == p1b_id:
+                is_team1_winner = True
+        elif m.winner_name:
+            if m.winner_name in t1_name:
+                is_team1_winner = True
+
+        if is_team1_winner:
+            final_winner = t1_name
+            final_runner = t2_name
+        else:
+            final_winner = t2_name
+            final_runner = t1_name
+
+        winners_list.append({
+            'sport': 'Table Tennis',
+            'category': m.get_category_display() if m.category else "Open",
+            'winner': final_winner,
+            'runner_up': final_runner,
+            'score': m.score,
+        })
+
+    # Carrom
+    carrom_finals = CarromMatch.objects.filter(round='final', status='completed')
+
+    for m in carrom_finals:
+        # Carrom is simpler (Player 1 vs Player 2)
+        t1_name = m.player1.name if m.player1 else m.player1_name
+        t2_name = m.player2.name if m.player2 else m.player2_name
+
+        final_winner = "Unknown"
+        final_runner = "Unknown"
+        is_p1_winner = False
+
+        if m.winner:
+            if m.player1 and m.winner.id == m.player1.id:
+                is_p1_winner = True
+        elif m.winner_name:
+            if m.winner_name == t1_name:
+                is_p1_winner = True
+
+        if is_p1_winner:
+            final_winner = t1_name
+            final_runner = t2_name
+        else:
+            final_winner = t2_name
+            final_runner = t1_name
+
+        winners_list.append({
+            'sport': 'Carrom',
+            'category': f"Board {m.board_number}", # Carrom often doesn't have named categories, or uses Board
+            'winner': final_winner,
+            'runner_up': final_runner,
+            'score': m.score,
+        })
+
     return render(request, 'pages/hall_of_fame.html', {'winners': winners_list})
 
