@@ -140,8 +140,8 @@ class CarromMatchAdmin(admin.ModelAdmin):
 
 @admin.register(ChessMatch)
 class ChessMatchAdmin(admin.ModelAdmin):
-    list_display = ['match_id', 'scheduled_date', 'scheduled_time', 'status', 'result']
-    list_filter = ['status', 'scheduled_date']
+    list_display = ['match_id', 'category', 'scheduled_date', 'scheduled_time', 'status', 'result']
+    list_filter = ['category', 'status', 'round', 'scheduled_date']
     search_fields = ['match_id', 'player1_name', 'player2_name']
     ordering = ['scheduled_date', 'scheduled_time']
 

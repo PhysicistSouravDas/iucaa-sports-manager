@@ -359,6 +359,11 @@ class CarromMatch(models.Model):
 
 class ChessMatch(models.Model):
     """Chess tournament match."""
+    CATEGORY_CHOICES = [
+        ('terrific_tauris', 'Terrific Tauris'),
+        ('amazing_alpha_centauris', 'Amazing Alpha Centauris'),
+    ]
+
     STATUS_CHOICES = [
         ('scheduled', 'Scheduled'),
         ('live', 'Live'),
@@ -367,7 +372,17 @@ class ChessMatch(models.Model):
         ('postponed', 'Postponed'),
     ]
 
+    ROUND_CHOICES = [
+        ('league', 'League'),
+        ('quarter', 'Quarter Final'),
+        ('semi', 'Semi Final'),
+        ('final', 'Final'),
+    ]
+
     match_id = models.CharField(max_length=20, unique=True)
+    category = models.CharField(max_length=80, choices=CATEGORY_CHOICES, null=True)
+    round = models.CharField(max_length=10, choices=ROUND_CHOICES, default='league')
+    # TODO: round is also a keyword in python3, so consider changing this in future
 
     scheduled_date = models.DateField()
     scheduled_time = models.TimeField()
