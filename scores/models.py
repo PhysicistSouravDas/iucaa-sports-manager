@@ -360,8 +360,8 @@ class CarromMatch(models.Model):
 class ChessMatch(models.Model):
     """Chess tournament match."""
     CATEGORY_CHOICES = [
-        ('terrific_tauris', 'Terrific Tauris'),
-        ('amazing_alpha_centauris', 'Amazing Alpha Centauris'),
+        ('terrific tauris', 'Terrific Tauris'),
+        ('amazing alpha centauris', 'Amazing Alpha Centauris'),
     ]
 
     STATUS_CHOICES = [

@@ -276,5 +276,38 @@ def hall_of_fame(request):
             'score': m.score,
         })
 
+    # Chess
+    chess_finals = ChessMatch.objects.filter(round='final', status='completed')
+
+    for m in chess_finals:
+        # Chess is also simpler (Player 1 vs Player 2)
+        t1_name = m.player1.name if m.player1 else m.player1_name
+        t2_name = m.player2.name if m.player2 else m.player2_name
+
+        final_winner = "Unknown"
+        final_runner = "Unknown"
+        is_p1_winner = False
+
+        if m.winner:
+            if m.player1 and m.winner.id == m.player1.id:
+                is_p1_winner = True
+        elif m.winner_name:
+            if m.winner_name == t1_name:
+                is_p1_winner = True
+
+        if is_p1_winner:
+            final_winner = t1_name
+            final_runner = t2_name
+        else:
+            final_winner = t2_name
+            final_runner = t1_name
+
+        winners_list.append({
+            'sport': 'Chess',
+            'category': f"{m.get_category_display()}" if m.category else "",
+            'winner': final_winner,
+            'runner_up': final_runner,
+        })
+
     return render(request, 'pages/hall_of_fame.html', {'winners': winners_list})
 
