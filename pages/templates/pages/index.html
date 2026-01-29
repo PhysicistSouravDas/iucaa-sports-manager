@@ -488,6 +488,51 @@ body {
     0%, 100% { transform: translateY(0); }
     50% { transform: translateY(-3px); }
 }
+/* ---------- TOURNAMENT STATS DASHBOARD ---------- */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+    margin-top: 20px;
+    margin-bottom: 40px;
+}
+
+.stat-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    padding: 25px;
+    text-align: left;
+    backdrop-filter: blur(10px);
+    transition: transform 0.3s ease;
+}
+.stat-card:hover { transform: translateY(-3px); }
+
+/* Sport Specific Themes */
+.stat-card.badminton { border-top: 4px solid #4db8ff; box-shadow: 0 4px 20px rgba(77, 184, 255, 0.15); }
+.stat-card.tt { border-top: 4px solid #ff5722; box-shadow: 0 4px 20px rgba(255, 87, 34, 0.15); }
+
+.stat-header { font-size: 1.2rem; font-weight: 700; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+.stat-icon { font-size: 1.5rem; }
+
+.stat-row { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 0.9rem; color: #ccc; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 8px; }
+.stat-val { font-weight: 600; color: #fff; font-family: 'Courier New', monospace; }
+
+.big-stat { text-align: center; margin: 20px 0; }
+.big-num { font-size: 2.5rem; font-weight: 800; display: block; line-height: 1; margin-bottom: 5px; }
+.big-label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; color: #888; }
+
+/* Win/Loss Bar */
+.dominance-bar { height: 8px; width: 100%; background: #333; border-radius: 4px; overflow: hidden; display: flex; margin-top: 10px; }
+.bar-win { height: 100%; background: #00e676; } /* Green for Winners */
+.bar-loss { height: 100%; background: #ff3333; } /* Red for Losers */
+
+.dominance-legend { display: flex; justify-content: space-between; font-size: 0.75rem; margin-top: 6px; color: #aaa; }
+
+.concluded-badge {
+    display: inline-block; padding: 8px 16px; background: rgba(255,255,255,0.1);
+    border-radius: 20px; color: #aaa; font-size: 0.9rem; margin-top: 20px; border: 1px solid rgba(255,255,255,0.2);
+}
 </style>
 </head>
 
@@ -538,68 +583,159 @@ body {
         <a href="/standings/carrom-pdf/" class="st-btn">⚪ Carrom Standings</a>
     </div>
 
-    <div class="subtitle" id="header-date-today">Loading Date...</div>
+{% if is_tournament_over %}
 
-    <div class="section-header">Badminton</div>
-    <div id="badminton-empty-today" class="match-table" style="display:none;">NO MATCHES SCHEDULED</div>
-    <table class="match-table" id="badminton-table-today">
-        <thead>
-            <tr><th>Time</th><th>Match</th><th>Category</th></tr>
-        </thead>
-        <tbody id="badminton-rows-today"></tbody>
-    </table>
+        <div class="concluded-badge">✨ Tournament Concluded • Jan 2026</div>
 
-    <div class="section-header">Carrom</div>
-    <div id="carrom-empty-today" class="match-table" style="display:none;">NO MATCHES SCHEDULED</div>
-    <table class="match-table" id="carrom-table-today">
-        <thead>
-            <tr><th>Time</th><th>Board 1</th><th>Board 2</th></tr>
-        </thead>
-        <tbody id="carrom-rows-today"></tbody>
-    </table>
+        <div class="stats-grid">
 
-    <div class="section-header">Table Tennis</div>
-    <div id="tt-empty-today" class="match-table" style="display:none;">NO MATCHES SCHEDULED</div>
-    <table class="match-table" id="tt-table-today">
-        <thead>
-	    <tr><th>Time</th><th>Match</th><th>Round</th></tr>
-        </thead>
-        <tbody id="tt-rows-today"></tbody>
-    </table>
+            <div class="stat-card badminton">
+                <div class="stat-header">
+                    <span style="color:#4db8ff">BADMINTON</span>
+                    <span class="stat-icon">🏸</span>
+                </div>
+
+                <div class="big-stat">
+                    <span class="big-num" style="color:#4db8ff">{{ stats.badminton.points }}</span>
+                    <span class="big-label">Total Points Scored</span>
+                </div>
+
+                <div class="stat-row">
+                    <span>Matches Played</span>
+                    <span class="stat-val">{{ stats.badminton.matches }}</span>
+                </div>
+                <div class="stat-row">
+                    <span>Sets Played</span>
+                    <span class="stat-val">{{ stats.badminton.sets }}</span>
+                </div>
+                <div class="stat-row">
+                    <span>Nail-biters (Diff ≤ 2)</span>
+                    <span class="stat-val" style="color:#ffcc00">{{ stats.badminton.close_sets }}</span>
+                </div>
+
+                <div style="margin-top:20px;">
+                    <div style="font-size:0.8rem; color:#888; margin-bottom:5px;">Win vs Loss Contribution</div>
+                    <div class="dominance-bar">
+                        <div class="bar-win" style="width: {{ stats.badminton.win_pct }}%"></div>
+                        <div class="bar-loss" style="width: {{ stats.badminton.lose_pct }}%"></div>
+                    </div>
+                    <div class="dominance-legend">
+                        <span style="color:#00e676">Winners: {{ stats.badminton.win_pct }}% pts</span>
+                        <span style="color:#ff3333">Losers: {{ stats.badminton.lose_pct }}% pts</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card tt">
+                <div class="stat-header">
+                    <span style="color:#ff5722">TABLE TENNIS</span>
+                    <span class="stat-icon">🏓</span>
+                </div>
+
+                <div class="big-stat">
+                    <span class="big-num" style="color:#ff5722">{{ stats.tt.points }}</span>
+                    <span class="big-label">Total Points Scored</span>
+                </div>
+
+                <div class="stat-row">
+                    <span>Matches Played</span>
+                    <span class="stat-val">{{ stats.tt.matches }}</span>
+                </div>
+                <div class="stat-row">
+                    <span>Sets Played</span>
+                    <span class="stat-val">{{ stats.tt.sets }}</span>
+                </div>
+                <div class="stat-row">
+                    <span>Nail-biters (Diff ≤ 2)</span>
+                    <span class="stat-val" style="color:#ffcc00">{{ stats.tt.close_sets }}</span>
+                </div>
+
+                <div style="margin-top:20px;">
+                    <div style="font-size:0.8rem; color:#888; margin-bottom:5px;">Win vs Loss Contribution</div>
+                    <div class="dominance-bar">
+                        <div class="bar-win" style="width: {{ stats.tt.win_pct }}%"></div>
+                        <div class="bar-loss" style="width: {{ stats.tt.lose_pct }}%"></div>
+                    </div>
+                    <div class="dominance-legend">
+                        <span style="color:#00e676">Winners: {{ stats.tt.win_pct }}% pts</span>
+                        <span style="color:#ff3333">Losers: {{ stats.tt.lose_pct }}% pts</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div style="margin-top: 30px; font-size: 0.9rem; color: #888; font-style:italic;">
+            See you next season! 🏆
+        </div>
+
+    {% else %}
+
+        <div class="subtitle" id="header-date-today">Loading Date...</div>
+
+        <div class="section-header">Badminton</div>
+        <div id="badminton-empty-today" class="match-table" style="display:none;">NO MATCHES SCHEDULED</div>
+        <table class="match-table" id="badminton-table-today">
+            <thead>
+                <tr><th>Time</th><th>Match</th><th>Category</th></tr>
+            </thead>
+            <tbody id="badminton-rows-today"></tbody>
+        </table>
+
+        <div class="section-header">Carrom</div>
+        <div id="carrom-empty-today" class="match-table" style="display:none;">NO MATCHES SCHEDULED</div>
+        <table class="match-table" id="carrom-table-today">
+            <thead>
+                <tr><th>Time</th><th>Board 1</th><th>Board 2</th></tr>
+            </thead>
+            <tbody id="carrom-rows-today"></tbody>
+        </table>
+
+        <div class="section-header">Table Tennis</div>
+        <div id="tt-empty-today" class="match-table" style="display:none;">NO MATCHES SCHEDULED</div>
+        <table class="match-table" id="tt-table-today">
+            <thead>
+                <tr><th>Time</th><th>Match</th><th>Round</th></tr>
+            </thead>
+            <tbody id="tt-rows-today"></tbody>
+        </table>
 
 
-    <div class="subtitle" style="text-decoration: underline; margin-top: 40px;" id="header-date-results">Loading Date...</div>
+        <div class="subtitle" style="text-decoration: underline; margin-top: 40px;" id="header-date-results">Loading Date...</div>
 
-    <div class="section-header">Badminton</div>
-    <div id="badminton-empty-results" class="match-table" style="display:none;">NO RESULTS</div>
-    <table class="match-table" id="badminton-table-results">
-        <thead>
-            <tr><th>Time</th><th>Match</th><th>Category</th></tr>
-        </thead>
-        <tbody id="badminton-rows-results"></tbody>
-    </table>
+        <div class="section-header">Badminton</div>
+        <div id="badminton-empty-results" class="match-table" style="display:none;">NO RESULTS</div>
+        <table class="match-table" id="badminton-table-results">
+            <thead>
+                <tr><th>Time</th><th>Match</th><th>Category</th></tr>
+            </thead>
+            <tbody id="badminton-rows-results"></tbody>
+        </table>
 
-    <div class="section-header">Carrom</div>
-    <div id="carrom-empty-results" class="match-table" style="display:none;">NO RESULTS</div>
-    <table class="match-table" id="carrom-table-results">
-        <thead>
-            <tr><th>Time</th><th>Board 1</th><th>Board 2</th></tr>
-        </thead>
-        <tbody id="carrom-rows-results"></tbody>
-    </table>
+        <div class="section-header">Carrom</div>
+        <div id="carrom-empty-results" class="match-table" style="display:none;">NO RESULTS</div>
+        <table class="match-table" id="carrom-table-results">
+            <thead>
+                <tr><th>Time</th><th>Board 1</th><th>Board 2</th></tr>
+            </thead>
+            <tbody id="carrom-rows-results"></tbody>
+        </table>
 
-    <div class="section-header">Table Tennis</div>
-    <div id="tt-empty-results" class="match-table" style="display:none;">NO RESULTS</div>
-    <table class="match-table" id="tt-table-results">
-        <thead>
-	    <tr><th>Time</th><th>Match</th><th>Round</th></tr>
-        </thead>
-        <tbody id="tt-rows-results"></tbody>
-    </table>
+        <div class="section-header">Table Tennis</div>
+        <div id="tt-empty-results" class="match-table" style="display:none;">NO RESULTS</div>
+        <table class="match-table" id="tt-table-results">
+            <thead>
+                <tr><th>Time</th><th>Match</th><th>Round</th></tr>
+            </thead>
+            <tbody id="tt-rows-results"></tbody>
+        </table>
 
-    <div style="margin-top: 30px; font-size: 0.9rem; color: #888;">
-        Event Status: <span id="countdown" style="color: #4db8ff;">Loading...</span>
-    </div>
+        <div style="margin-top: 30px; font-size: 0.9rem; color: #888;">
+            Event Status: <span id="countdown" style="color: #4db8ff;">Loading...</span>
+        </div>
+
+    {% endif %}
+</div>
 </div>
 
 <div class="waves">
@@ -1007,10 +1143,12 @@ function refreshAll() {
     loadStandardSport('tabletennis', dates.yesterdayStr, 'results');
     loadCarrom(dates.yesterdayStr, 'results');
 }
-
 document.addEventListener("DOMContentLoaded", () => {
-    refreshAll();
-    setInterval(refreshAll, 30000); // Auto-refresh every 30s
+    // Check if the 'countdown' element exists (meaning we are in Live Mode)
+    if (document.getElementById("countdown")) {
+        refreshAll();
+        setInterval(refreshAll, 30000); // Auto-refresh every 30s
+    }
 });
 </script>
 </body>

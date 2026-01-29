@@ -1,3 +1,5 @@
+from datetime import date
+from django.utils import timezone
 from django.shortcuts import render
 import os
 from django.conf import settings
@@ -13,7 +15,113 @@ from django.db.models import Q
 
 # Create your views here.
 def homeview(request):
-    return render(request, "pages/index.html", {})
+    """
+    Home page view.
+    - Before cutoff: Shows Live Schedule (handles in template).
+    - After cutoff: Shows Tournament Statistics.
+    """
+    # define the cutoff date
+    TOURNAMENT_END_DATE = date(2026, 1, 25)
+    today = timezone.now().date()
+
+    is_tournament_over = today > TOURNAMENT_END_DATE
+
+    stats = {}
+
+    # only calculate stats if the tournament is over
+    if is_tournament_over:
+
+        def calculate_stats(model_class):
+            matches = model_class.objects.filter(status='completed').exclude(message__icontains='walkover')
+
+            data = {
+                'matches': 0,
+                'sets': 0,
+                'points': 0,
+                'winner_pts': 0,
+                'loser_pts': 0,
+                'close_sets': 0,  # diff <= 2
+            }
+
+            for m in matches:
+                if not m.score: continue
+
+                # determine winner side
+                is_team1_winner = False
+                if m.winner:
+                    # check ids (handles singles and doubles fields)
+                    p1_ids = []
+                    if hasattr(m, 'player1_a') and m.player1_a: p1_ids.append(m.player1_a.id)
+                    if hasattr(m, 'player1_b') and m.player1_b: p1_ids.append(m.player1_b.id)
+                    # for carrom/chess which might uses 'player1'
+                    if hasattr(m, 'player1') and m.player1: p1_ids.append(m.player1.id)
+
+                    if m.winner.id in p1_ids:
+                        is_team1_winner = True
+                elif m.winner_name:
+                    # fallback string check
+                    t1_name = ""
+                    if hasattr(m, 'player1_a') and m.player1_a: t1_name = m.player1_a.name
+                    elif hasattr(m, 'player1_name'): t1_name = m.player1_name
+
+                    if m.winner_name in t1_name:
+                        is_team1_winner = True
+
+                # parse scores
+                sets = m.score.split(',')
+                valid_match = False
+                m_win = 0
+                m_lose = 0
+
+                for s in sets:
+                    parts = s.strip().split('-')
+                    if len(parts) == 2:
+                        try:
+                            p1 = int(parts[0].strip())
+                            p2 = int(parts[1].strip())
+
+                            # stats
+                            data['points'] += (p1 + p2)
+                            data['sets'] += 1
+                            if abs(p1 - p2) <= 2: data['close_sets'] += 1
+
+                            # winner/loser split
+                            if is_team1_winner:
+                                m_win += p1
+                                m_lose += p2
+                            else:
+                                m_win += p2
+                                m_lose += p1
+
+                            valid_match = True
+                        except ValueError:
+                            continue
+
+                if valid_match:
+                    data['matches'] += 1
+                    data['winner_pts'] += m_win
+                    data['loser_pts'] += m_lose
+
+            # calculate percentages for the progress bar
+            if data['points'] > 0:
+                data['win_pct'] = round((data['winner_pts'] / data['points']) * 100, 1)
+                data['lose_pct'] = round((data['loser_pts'] / data['points']) * 100, 1)
+            else:
+                data['win_pct'] = 0
+                data['lose_pct'] = 0
+
+            return data
+
+        # calculata for both sports
+        stats['badminton'] = calculate_stats(BadmintonMatch)
+        stats['tt'] = calculate_stats(TableTennisMatch)
+
+        context = {
+            'is_tournament_over': is_tournament_over,
+            'stats': stats,
+        }
+
+    return render(request, "pages/index.html", context)
 
 def rules(request):
     pdf_files = os.listdir(settings.MEDIA_ROOT/'rules')
