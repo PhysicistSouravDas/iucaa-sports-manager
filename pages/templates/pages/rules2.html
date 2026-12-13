@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Rules & Regulations</title>
+    <style>
+        body {
+            font-family: Poppins, sans-serif;
+            background: #0b0b1a;
+            color: #fff;
+            padding: 40px;
+        }
+        a {
+            color: #4db8ff;
+            text-decoration: none;
+            font-size: 1.1rem;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+        .pdf-list {
+            max-width: 600px;
+            margin: auto;
+        }
+    </style>
+</head>
+<body>
+
+<h1 style="text-align:center;">Rules & Regulations</h1>
+
+<div class="pdf-list">
+    <ul>
+        {% for pdf in pdfs %}
+            <li>
+                <a href="/rules/{{ pdf }}" target="_blank">
+                    {{ pdf|capfirst }}
+                </a>
+            </li>
+        {% empty %}
+            <li>No rules uploaded yet.</li>
+        {% endfor %}
+    </ul>
+</div>
+
+</body>
+</html>
+

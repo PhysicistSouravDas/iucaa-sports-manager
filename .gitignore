@@ -1,4 +1,4 @@
-.venv
+.venv*
 **/*.log
 **/*.pot
 **/*.pyc
@@ -14,11 +14,6 @@ staticfiles/staticfiles.json
 # config, and passwords
 .env
 
-# ignore migration files
-**/migrations/*.py
-!**/migrations/__init__.py
-
 # data files
 *.csv
-pages/templates/pages/rules2.html
 
