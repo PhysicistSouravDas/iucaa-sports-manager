@@ -1,0 +1,466 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Official rules and regulations for IUCAA Annual Sports Events 2026–27.">
+    <meta name="theme-color" content="#050814">
+    <title>Rules &amp; Regulations · IASE 2026–27</title>
+    <link rel="icon" type="image/x-icon" href="{% static 'pages/img/favicon.ico' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep: #050814;
+            --card-bg: rgba(13, 20, 38, 0.84);
+            --card-border: rgba(125, 211, 252, 0.2);
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --accent-cyan: #38bdf8;
+            --accent-gold: #fbbf24;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100dvh;
+            font-family: 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--text-primary);
+            background: radial-gradient(circle at 50% 10%, #162344 0%, var(--bg-deep) 68%, #02040a 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 24px 18px 104px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        #starfield {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .star {
+            position: absolute;
+            border-radius: 50%;
+            background: #ffffff;
+            opacity: 0.7;
+            animation: twinkle var(--duration, 4s) ease-in-out infinite alternate;
+        }
+
+        @keyframes twinkle {
+            from { opacity: 0.2; transform: scale(0.9); }
+            to { opacity: 0.85; transform: scale(1.15); }
+        }
+
+        .page-card {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 780px;
+            margin: auto 0;
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--card-border);
+            border-radius: 22px;
+            padding: 32px 36px 26px;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .page-header img {
+            width: 68px;
+            height: auto;
+            margin-bottom: 12px;
+            filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.22));
+        }
+
+        h1 {
+            font-size: clamp(1.55rem, 4vw, 2.05rem);
+            font-weight: 700;
+            background: linear-gradient(110deg, #ffffff 15%, #bae6fd 65%, #38bdf8 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 4px;
+        }
+
+        .subtitle {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        .meta-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            color: #7dd3fc;
+            font-size: 0.82rem;
+            font-weight: 500;
+            text-decoration: none;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+
+        .back-link:hover,
+        .back-link:focus-visible {
+            background: rgba(56, 189, 248, 0.22);
+            border-color: var(--accent-cyan);
+            outline: none;
+        }
+
+        .summary-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            color: var(--text-secondary);
+            font-size: 0.82rem;
+            font-weight: 500;
+        }
+
+        .section-label {
+            font-size: 0.74rem;
+            font-weight: 600;
+            letter-spacing: 0.09em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin: 22px 0 10px;
+        }
+
+        .section-label:first-of-type {
+            margin-top: 8px;
+        }
+
+        .rules-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .rule-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 14px 18px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
+        }
+
+        .rule-row:hover {
+            border-color: rgba(56, 189, 248, 0.45);
+            background: rgba(56, 189, 248, 0.08);
+            transform: translateY(-1px);
+        }
+
+        .rule-row.featured {
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.14), rgba(245, 158, 11, 0.05));
+            border-color: rgba(251, 191, 36, 0.4);
+        }
+
+        .rule-row.featured:hover {
+            border-color: var(--accent-gold);
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(245, 158, 11, 0.09));
+        }
+
+        .rule-info {
+            min-width: 0;
+        }
+
+        .rule-title {
+            font-size: 0.98rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+        }
+
+        .rule-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.76rem;
+            color: var(--text-muted);
+        }
+
+        .pdf-tag {
+            display: inline-block;
+            padding: 1px 7px;
+            border-radius: 6px;
+            font-size: 0.68rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            background: rgba(56, 189, 248, 0.16);
+            color: #7dd3fc;
+        }
+
+        .rule-row.featured .pdf-tag {
+            background: rgba(251, 191, 36, 0.2);
+            color: #fde68a;
+        }
+
+        .rule-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .btn-view,
+        .btn-download {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 7px 14px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        }
+
+        .btn-view {
+            background: rgba(56, 189, 248, 0.16);
+            border: 1px solid rgba(56, 189, 248, 0.42);
+            color: #e0f2fe;
+        }
+
+        .btn-view:hover,
+        .btn-view:focus-visible {
+            background: rgba(56, 189, 248, 0.28);
+            border-color: var(--accent-cyan);
+            outline: none;
+        }
+
+        .rule-row.featured .btn-view {
+            background: rgba(251, 191, 36, 0.2);
+            border-color: rgba(251, 191, 36, 0.5);
+            color: #fef3c7;
+        }
+
+        .rule-row.featured .btn-view:hover,
+        .rule-row.featured .btn-view:focus-visible {
+            background: rgba(251, 191, 36, 0.32);
+            border-color: var(--accent-gold);
+        }
+
+        .btn-download {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(148, 163, 184, 0.26);
+            color: var(--text-secondary);
+        }
+
+        .btn-download:hover,
+        .btn-download:focus-visible {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.45);
+            color: #ffffff;
+            outline: none;
+        }
+
+        .note-footer {
+            margin-top: 20px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px dashed rgba(148, 163, 184, 0.22);
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        footer {
+            margin-top: 22px;
+            text-align: center;
+            font-size: 0.76rem;
+            color: var(--text-muted);
+        }
+
+        .waves-wrap {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 92px;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .waves {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .parallax > use {
+            animation: drift 24s cubic-bezier(0.55, 0.5, 0.45, 0.5) infinite;
+        }
+        .parallax > use:nth-child(1) { animation-delay: -2s; animation-duration: 12s; }
+        .parallax > use:nth-child(2) { animation-delay: -3s; animation-duration: 16s; }
+        .parallax > use:nth-child(3) { animation-delay: -4s; animation-duration: 21s; }
+        .parallax > use:nth-child(4) { animation-delay: -5s; animation-duration: 26s; }
+
+        @keyframes drift {
+            0% { transform: translate3d(-90px, 0, 0); }
+            100% { transform: translate3d(85px, 0, 0); }
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 10px 8px 96px;
+            }
+            .page-card {
+                padding: 22px 16px 20px;
+                border-radius: 16px;
+            }
+            .rule-row {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 12px;
+                padding: 14px;
+            }
+            .rule-actions {
+                width: 100%;
+            }
+            .btn-view,
+            .btn-download {
+                flex: 1 1 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="starfield" aria-hidden="true"></div>
+
+    <main class="page-card">
+        <header class="page-header">
+            <img src="{% static 'pages/img/iucaa_logo.svg' %}" alt="IUCAA Logo" width="68" height="68">
+            <h1>Rules &amp; Regulations</h1>
+            <p class="subtitle">IUCAA Annual Sports Events 2026–27</p>
+            <div class="meta-row">
+                <a class="back-link" href="{% url 'pages:home' %}">&larr; Back to Home</a>
+                <span class="summary-pill">{{ total_docs }} Document{{ total_docs|pluralize }} Published</span>
+            </div>
+        </header>
+
+        {% if general_docs %}
+        <div class="section-label">Tournament-Wide</div>
+        <div class="rules-list">
+            {% for doc in general_docs %}
+            <div class="rule-row featured">
+                <div class="rule-info">
+                    <div class="rule-title">{{ doc.title }}</div>
+                    <div class="rule-meta">
+                        <span class="pdf-tag">PDF</span>
+                        <span>Applies to all events &middot; {{ doc.size_display }}</span>
+                    </div>
+                </div>
+                <div class="rule-actions">
+                    <a class="btn-view" href="{{ doc.url }}" target="_blank" rel="noopener">View PDF</a>
+                    <a class="btn-download" href="{{ doc.url }}" download="{{ doc.filename }}">Download</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if sport_docs %}
+        <div class="section-label">Sport-Specific Rules</div>
+        <div class="rules-list">
+            {% for doc in sport_docs %}
+            <div class="rule-row">
+                <div class="rule-info">
+                    <div class="rule-title">{{ doc.title }}</div>
+                    <div class="rule-meta">
+                        <span class="pdf-tag">PDF</span>
+                        <span>{{ doc.size_display }}</span>
+                    </div>
+                </div>
+                <div class="rule-actions">
+                    <a class="btn-view" href="{{ doc.url }}" target="_blank" rel="noopener">View PDF</a>
+                    <a class="btn-download" href="{{ doc.url }}" download="{{ doc.filename }}">Download</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if not general_docs and not sport_docs %}
+        <p class="note-footer">No rules documents have been published yet for this season.</p>
+        {% else %}
+        <p class="note-footer">Rulebooks for additional sports will appear here automatically as they are finalized.</p>
+        {% endif %}
+
+        <footer>
+            Inter-University Centre for Astronomy and Astrophysics (IUCAA), Pune
+        </footer>
+    </main>
+
+    <div class="waves-wrap" aria-hidden="true">
+        <svg class="waves" xmlns="http://www.w3.org/2000/svg" viewBox="0 24 150 28" preserveAspectRatio="none">
+            <defs>
+                <path id="gentle-wave" d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z" />
+            </defs>
+            <g class="parallax">
+                <use href="#gentle-wave" x="48" y="0" fill="rgba(0, 168, 204, 0.55)" />
+                <use href="#gentle-wave" x="48" y="3" fill="rgba(0, 136, 170, 0.4)" />
+                <use href="#gentle-wave" x="48" y="5" fill="rgba(0, 102, 136, 0.28)" />
+                <use href="#gentle-wave" x="48" y="7" fill="rgba(0, 50, 80, 0.25)" />
+            </g>
+        </svg>
+    </div>
+
+    <script>
+        (function initStarfield() {
+            const container = document.getElementById("starfield");
+            if (!container) return;
+            const fragment = document.createDocumentFragment();
+            for (let i = 0; i < 65; i += 1) {
+                const star = document.createElement("span");
+                const size = (Math.random() * 2 + 1).toFixed(1);
+                star.className = "star";
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.left = `${(Math.random() * 100).toFixed(2)}%`;
+                star.style.top = `${(Math.random() * 100).toFixed(2)}%`;
+                star.style.setProperty("--duration", `${(Math.random() * 4 + 2.5).toFixed(1)}s`);
+                star.style.animationDelay = `${(Math.random() * 4).toFixed(1)}s`;
+                fragment.appendChild(star);
+            }
+            container.appendChild(fragment);
+        })();
+    </script>
+</body>
+</html>
+

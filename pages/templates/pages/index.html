@@ -229,21 +229,31 @@
             display: none !important;
         }
 
-        .marathon-cta {
+        .action-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .marathon-cta,
+	.rules-cta {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 14px;
             width: 100%;
             padding: 14px 18px;
-            margin-bottom: 18px;
             border-radius: 14px;
-            background: linear-gradient(135deg, rgba(74, 222, 128, 0.16), rgba(34, 197, 94, 0.06));
-            border: 1px solid rgba(74, 222, 128, 0.42);
-            color: #dcfce7;
             text-align: left;
             text-decoration: none;
             transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+        }
+
+        .marathon-cta {
+            background: linear-gradient(135deg, rgba(74, 222, 128, 0.16), rgba(34, 197, 94, 0.06));
+            border: 1px solid rgba(74, 222, 128, 0.42);
+            color: #dcfce7;
         }
 
         .marathon-cta:hover,
@@ -254,17 +264,35 @@
             outline: none;
         }
 
-        .marathon-cta-kicker {
+        .rules-cta {
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(14, 165, 233, 0.06));
+            border: 1px solid rgba(56, 189, 248, 0.42);
+            color: #e0f2fe;
+        }
+
+        .rules-cta:hover,
+        .rules-cta:focus-visible {
+            transform: translateY(-2px);
+            border-color: var(--accent-cyan);
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(14, 165, 233, 0.12));
+            outline: none;
+        }
+
+        .marathon-cta-kicker,
+        .rules-cta-kicker {
             display: block;
             font-size: 0.72rem;
             font-weight: 600;
             letter-spacing: 0.08em;
             text-transform: uppercase;
-            color: #86efac;
             margin-bottom: 2px;
         }
 
-        .marathon-cta-title {
+        .marathon-cta-kicker { color: #86efac; }
+        .rules-cta-kicker { color: #7dd3fc; }
+
+        .marathon-cta-title,
+        .rules-cta-title {
             font-size: 0.94rem;
             font-weight: 600;
             color: #ffffff;
@@ -409,6 +437,9 @@
             body {
 	        padding: 10px 8px 44px;    
 	    }
+            .action-grid {
+                grid-template-columns: 1fr;
+            }
             .hero-card {
                 padding: 20px 16px 18px;
 		border-radius: 16px;
@@ -502,16 +533,26 @@
             </div>
         </section>
 
-        <a class="marathon-cta" href="{% url 'pages:marathon' %}">
-            <div>
-                <span class="marathon-cta-kicker">IASE 2026–27 &middot; Saturday, Dec 19</span>
-                <span class="marathon-cta-title">
-                    Marathon Participants List{% if marathon_count %} ({{ marathon_count }} Runners){% endif %}
-                </span>
-            </div>
-            <span aria-hidden="true" style="font-size: 1.1rem; color: #86efac;">&rarr;</span>
-        </a>
-
+        <div class="action-grid">
+            <a class="marathon-cta" href="{% url 'pages:marathon' %}">
+                <div>
+                    <span class="marathon-cta-kicker">Saturday, Dec 19</span>
+                    <span class="marathon-cta-title">
+                        Marathon List{% if marathon_count %} ({{ marathon_count }}){% endif %}
+                    </span>
+                </div>
+                <span aria-hidden="true" style="font-size: 1.1rem; color: #86efac;">&rarr;</span>
+            </a>
+            <a class="rules-cta" href="{% url 'pages:rules' %}">
+                <div>
+                    <span class="rules-cta-kicker">IASE 2026–27</span>
+                    <span class="rules-cta-title">
+                        Rules &amp; Regulations{% if rules_count %} ({{ rules_count }}){% endif %}
+                    </span>
+                </div>
+                <span aria-hidden="true" style="font-size: 1.1rem; color: #7dd3fc;">&rarr;</span>
+            </a>
+        </div>
         <div class="divider" aria-hidden="true"></div>
 
         <section class="archive-section" aria-label="2025-26 Edition Archive">
