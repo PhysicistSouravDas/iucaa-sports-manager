@@ -9,6 +9,7 @@ from django.conf.urls.static import static
 
 urlpatterns = [
     path(settings.ADMIN_URL, admin.site.urls),
+    path('coordinator/', include('tournaments.coordinator_urls')),
     path('', include('pages.urls')),
 ]
 

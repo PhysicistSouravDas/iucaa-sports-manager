@@ -1,0 +1,92 @@
+{% extends 'tournaments/coordinator/base.html' %}
+{% block title %}Dashboard · IASE Coordinator Portal{% endblock %}
+{% block content %}
+<div class="card">
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+        <div>
+            <h2 style="margin:0;">Match Management</h2>
+            <div class="muted">
+                Coordinating: {% for sp in sports %}<strong>{{ sp.name }}</strong>{% if not forloop.last %}, {% endif %}{% endfor %}
+                &middot; Today: {{ today_date|date:"d M Y (D)" }}
+            </div>
+        </div>
+    </div>
+
+    <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+        <a class="btn btn-sm {% if view_filter == 'today' %}btn-primary{% endif %}" href="?filter=today{% if selected_sport %}&sport={{ selected_sport.slug }}{% endif %}{% if query %}&q={{ query|urlencode }}{% endif %}">Today</a>
+        <a class="btn btn-sm {% if view_filter == 'live' %}btn-live{% endif %}" href="?filter=live{% if selected_sport %}&sport={{ selected_sport.slug }}{% endif %}{% if query %}&q={{ query|urlencode }}{% endif %}">LIVE</a>
+        <a class="btn btn-sm {% if view_filter == 'tbd' %}btn-primary{% endif %}" href="?filter=tbd{% if selected_sport %}&sport={{ selected_sport.slug }}{% endif %}{% if query %}&q={{ query|urlencode }}{% endif %}">TBD Knockouts</a>
+        <a class="btn btn-sm {% if view_filter == 'upcoming' %}btn-primary{% endif %}" href="?filter=upcoming{% if selected_sport %}&sport={{ selected_sport.slug }}{% endif %}{% if query %}&q={{ query|urlencode }}{% endif %}">Upcoming</a>
+        <a class="btn btn-sm {% if view_filter == 'completed' %}btn-primary{% endif %}" href="?filter=completed{% if selected_sport %}&sport={{ selected_sport.slug }}{% endif %}{% if query %}&q={{ query|urlencode }}{% endif %}">Completed</a>
+        <a class="btn btn-sm {% if view_filter == 'all' %}btn-primary{% endif %}" href="?filter=all{% if selected_sport %}&sport={{ selected_sport.slug }}{% endif %}{% if query %}&q={{ query|urlencode }}{% endif %}">All</a>
+    </div>
+
+    <form method="get" style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+        <input type="hidden" name="filter" value="{{ view_filter }}">
+        {% if sports|length > 1 %}
+        <select name="sport" style="width:auto; min-width:160px;" onchange="this.form.submit()">
+            <option value="">All My Sports</option>
+            {% for sp in sports %}
+                <option value="{{ sp.slug }}" {% if selected_sport and selected_sport.slug == sp.slug %}selected{% endif %}>{{ sp.name }}</option>
+            {% endfor %}
+        </select>
+        {% endif %}
+        <input type="text" name="q" value="{{ query }}" placeholder="Search player, team, code (e.g. B01, A1)..." style="flex:1; min-width:200px;">
+        <button type="submit" class="btn">Filter</button>
+        {% if query or selected_sport %}
+            <a class="btn" href="?filter={{ view_filter }}">Clear</a>
+        {% endif %}
+    </form>
+</div>
+
+{% for m in matches %}
+<div class="card" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+    <div style="flex:1; min-width:240px;">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:4px;">
+            <span class="badge badge-{{ m.status }}">{{ m.get_status_display }}</span>
+            <strong>{{ m.match_code|default:"Match" }}</strong>
+            <span class="muted">
+                {{ m.category.sport.name }} &middot; {{ m.category.name }}
+                {% if m.group_name %}({{ m.group_name }}){% endif %}
+                {% if m.stage != 'group' %}&middot; <strong>{{ m.get_stage_display }}</strong>{% endif %}
+            </span>
+        </div>
+
+        <div style="font-size:1rem; font-weight:600; margin-bottom:4px;">
+            {% if m.side1 %}{{ m.side1.display_name }}{% else %}<span style="color:#fbbf24;">TBD ({{ m.side1_label|default:"Slot 1" }})</span>{% endif %}
+            <span class="muted" style="margin:0 5px;">vs</span>
+            {% if m.side2 %}{{ m.side2.display_name }}{% else %}<span style="color:#fbbf24;">TBD ({{ m.side2_label|default:"Slot 2" }})</span>{% endif %}
+        </div>
+
+        <div class="muted">
+            {% if m.scheduled_at %}{{ m.scheduled_at|date:"d M (D) · g:i A" }}{% else %}Time TBD{% endif %}
+            {% if m.venue %} &middot; {{ m.venue }}{% endif %}
+            {% if m.score_summary %} &middot; <strong style="color:#38bdf8;">{{ m.score_summary }}</strong>{% endif %}
+            {% if m.status_reason %} &middot; <em>{{ m.status_reason }}</em>{% endif %}
+        </div>
+    </div>
+
+    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        {% if m.status == 'scheduled' or m.status == 'rescheduled' %}
+        <form class="inline-form" method="post" action="{% url 'coordinator:toggle-live' m.pk %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button type="submit" class="btn btn-live btn-sm">Go LIVE</button>
+        </form>
+        {% elif m.status == 'live' %}
+        <form class="inline-form" method="post" action="{% url 'coordinator:toggle-live' m.pk %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button type="submit" class="btn btn-sm">Stop LIVE</button>
+        </form>
+        {% endif %}
+        <a class="btn btn-primary btn-sm" href="{% url 'coordinator:match-edit' m.pk %}">Update Match</a>
+    </div>
+</div>
+{% empty %}
+<div class="card" style="text-align:center; padding:28px;">
+    <p class="muted" style="margin:0;">No matches match this filter. Try switching to <strong>Upcoming</strong> or <strong>All</strong>.</p>
+</div>
+{% endfor %}
+{% endblock %}
+

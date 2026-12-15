@@ -1,0 +1,31 @@
+{% extends 'tournaments/coordinator/base.html' %}
+{% block title %}Coordinator Login · IASE 2026–27{% endblock %}
+{% block content %}
+<div class="card" style="max-width: 420px; margin: 36px auto;">
+    <h2 style="margin: 0 0 6px;">Coordinator Login</h2>
+    <p class="muted" style="margin: 0 0 18px;">Sign in with your username or email to update matches for your sport.</p>
+
+    {% if form.non_field_errors %}
+        <div class="errors">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        <div class="field">
+            <label for="{{ form.identifier.id_for_label }}">{{ form.identifier.label }}</label>
+            {{ form.identifier }}
+        </div>
+        <div class="field">
+            <label for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
+            {{ form.password }}
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 10px;">Sign In</button>
+    </form>
+
+    <p style="margin: 14px 0 0; font-size: 0.85rem; text-align: center;">
+        <a href="{% url 'coordinator:password-reset' %}">Set or reset password via email</a>
+    </p>
+</div>
+{% endblock %}
+

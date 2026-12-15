@@ -1,0 +1,163 @@
+{% extends 'tournaments/coordinator/base.html' %}
+{% block title %}Update {{ match.match_code|default:"Match" }} · Coordinator Portal{% endblock %}
+{% block content %}
+<div style="margin-bottom: 12px;">
+    <a href="{% url 'coordinator:dashboard' %}">&larr; Back to Dashboard</a>
+</div>
+
+<div class="card">
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+        <div>
+            <h2 style="margin:0 0 4px;">
+                {{ match.match_code|default:"Match" }} &middot; {{ match.category.sport.name }}
+            </h2>
+            <div class="muted">
+                {{ match.category.name }}
+                {% if match.group_name %}({{ match.group_name }}){% endif %}
+                &middot; {{ match.get_stage_display }}
+            </div>
+        </div>
+        <span class="badge badge-{{ match.status }}">{{ match.get_status_display }}</span>
+    </div>
+</div>
+
+{% if form.errors %}
+<div class="errors">
+    <strong>Please fix the following:</strong>
+    {{ form.non_field_errors }}
+    {% for field in form %}
+        {% for err in field.errors %}
+            <div>{{ field.label }}: {{ err }}</div>
+        {% endfor %}
+    {% endfor %}
+</div>
+{% endif %}
+
+<form method="post">
+    {% csrf_token %}
+
+    <div class="card">
+        <h3 style="margin:0 0 12px; font-size:1rem;">1. Status, Winner &amp; Score</h3>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px;">
+            <div class="field">
+                <label for="{{ form.status.id_for_label }}">{{ form.status.label }}</label>
+                {{ form.status }}
+            </div>
+            <div class="field">
+                <label for="{{ form.winner_side.id_for_label }}">{{ form.winner_side.label }}</label>
+                {{ form.winner_side }}
+            </div>
+        </div>
+
+        {% if scoring_format == 'sets' %}
+            <div class="muted" style="margin: 8px 0;">
+                Enter set scores (leave unused sets blank; winner is auto-detected from sets when marked Completed).
+            </div>
+            <div style="display:grid; grid-template-columns: 70px 1fr 1fr; gap:8px; align-items:center; max-width:420px;">
+                <div class="muted">Set</div>
+                <div class="muted">Side 1</div>
+                <div class="muted">Side 2</div>
+                {% for idx, f1, f2 in set_rows %}
+                    <div style="font-weight:600; font-size:0.86rem;">Set {{ idx }}</div>
+                    <div>{{ f1 }}</div>
+                    <div>{{ f2 }}</div>
+                {% endfor %}
+            </div>
+
+        {% elif scoring_format == 'points' %}
+            <div class="muted" style="margin: 8px 0;">
+                Board points are optional (used only as a tie-breaker in the Points Table).
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:12px; max-width:420px;">
+                <div class="field">
+                    <label for="{{ form.points_1.id_for_label }}">Side 1 Board Points</label>
+                    {{ form.points_1 }}
+                </div>
+                <div class="field">
+                    <label for="{{ form.points_2.id_for_label }}">Side 2 Board Points</label>
+                    {{ form.points_2 }}
+                </div>
+            </div>
+
+        {% elif scoring_format == 'goals' %}
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:12px;">
+                <div class="field">
+                    <label for="{{ form.goals_1.id_for_label }}">{{ form.goals_1.label }}</label>
+                    {{ form.goals_1 }}
+                </div>
+                <div class="field">
+                    <label for="{{ form.goals_2.id_for_label }}">{{ form.goals_2.label }}</label>
+                    {{ form.goals_2 }}
+                </div>
+                <div class="field">
+                    <label for="{{ form.penalties.id_for_label }}">{{ form.penalties.label }}</label>
+                    {{ form.penalties }}
+                </div>
+            </div>
+
+        {% else %}
+            <div class="field" style="margin-top:8px;">
+                <label for="{{ form.score_summary.id_for_label }}">{{ form.score_summary.label }}</label>
+                {{ form.score_summary }}
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h3 style="margin:0 0 12px; font-size:1rem;">2. Schedule, Venue &amp; Public Note</h3>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px;">
+            <div class="field">
+                <label for="{{ form.scheduled_at.id_for_label }}">{{ form.scheduled_at.label }}</label>
+                {{ form.scheduled_at }}
+                <div class="help">Change date/time and set Status to Rescheduled if moving a match.</div>
+            </div>
+            <div class="field">
+                <label for="{{ form.venue.id_for_label }}">{{ form.venue.label }}</label>
+                {{ form.venue }}
+            </div>
+        </div>
+        <div class="field" style="margin-bottom:0;">
+            <label for="{{ form.status_reason.id_for_label }}">{{ form.status_reason.label }}</label>
+            {{ form.status_reason }}
+            <div class="help">Displayed publicly below the match (e.g., reschedule or cancellation reason).</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3 style="margin:0 0 12px; font-size:1rem;">3. Players / Teams (Populate TBD Knockouts)</h3>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:12px;">
+            <div class="field" style="margin-bottom:0;">
+                <label for="{{ form.side1.id_for_label }}">
+                    Side 1{% if match.side1_label %} <span class="muted">({{ match.side1_label }})</span>{% endif %}
+                </label>
+                {{ form.side1 }}
+            </div>
+            <div class="field" style="margin-bottom:0;">
+                <label for="{{ form.side2.id_for_label }}">
+                    Side 2{% if match.side2_label %} <span class="muted">({{ match.side2_label }})</span>{% endif %}
+                </label>
+                {{ form.side2 }}
+            </div>
+        </div>
+    </div>
+
+    <div style="display:flex; gap:10px; align-items:center;">
+        <button type="submit" class="btn btn-primary" style="padding:10px 22px;">Save Match</button>
+        <a class="btn" href="{% url 'coordinator:dashboard' %}">Cancel</a>
+    </div>
+</form>
+
+{% if recent_logs %}
+<div class="card" style="margin-top:20px;">
+    <h3 style="margin:0 0 10px; font-size:0.95rem;">Recent Activity</h3>
+    {% for log in recent_logs %}
+        <div class="muted" style="padding:6px 0; border-top:1px solid #334155; font-size:0.8rem;">
+            <strong>{{ log.action }}</strong> by {{ log.changed_by.username|default:"system" }}
+            at {{ log.created_at|date:"d M, g:i A" }}
+        </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}
+

@@ -167,17 +167,19 @@ if not DEBUG:
     X_FRAME_OPTIONS = 'DENY'
 
 # EMAIL Config
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-EMAIL_HOST = 'smtp.gmail.com'
-EMAIL_PORT = 587
-EMAIL_USE_TLS = True
+EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', '').strip()
+EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '').strip()
 
-# Actual GMAIL address (for authentication)
-EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER')
+if EMAIL_HOST_USER and EMAIL_HOST_PASSWORD:
+    EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+    EMAIL_HOST = os.getenv('EMAIL_HOST', 'smtp.gmail.com')
+    EMAIL_PORT = int(os.getenv('EMAIL_PORT', '587'))
+    EMAIL_USE_TLS = True
+    EMAIL_TIMEOUT = 15
+    DEFAULT_FROM_EMAIL = f'IUCAA Sports Admin <{EMAIL_HOST_USER}>'
+else:
+    EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+    DEFAULT_FROM_EMAIL = 'IUCAA Sports Admin <noreply@iase.iucaa.in>'
 
-# The 16 character App password I just generated from App Password
-EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD')
-
-# The alias email, which coordinators will see as the sender
-DEFAULT_FROM_EMAIL = f'IUCAA Sports Admin <{os.getenv("EMAIL_HOST_USER")}>'
+SERVER_EMAIL = DEFAULT_FROM_EMAIL
 
