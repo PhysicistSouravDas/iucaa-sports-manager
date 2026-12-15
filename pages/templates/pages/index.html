@@ -229,6 +229,47 @@
             display: none !important;
         }
 
+        .marathon-cta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            width: 100%;
+            padding: 14px 18px;
+            margin-bottom: 18px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, rgba(74, 222, 128, 0.16), rgba(34, 197, 94, 0.06));
+            border: 1px solid rgba(74, 222, 128, 0.42);
+            color: #dcfce7;
+            text-align: left;
+            text-decoration: none;
+            transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+        }
+
+        .marathon-cta:hover,
+        .marathon-cta:focus-visible {
+            transform: translateY(-2px);
+            border-color: #4ade80;
+            background: linear-gradient(135deg, rgba(74, 222, 128, 0.24), rgba(34, 197, 94, 0.12));
+            outline: none;
+        }
+
+        .marathon-cta-kicker {
+            display: block;
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #86efac;
+            margin-bottom: 2px;
+        }
+
+        .marathon-cta-title {
+            font-size: 0.94rem;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
         .divider {
             height: 1px;
             background: linear-gradient(90deg, transparent, rgba(148, 163, 184, 0.25), transparent);
@@ -460,6 +501,16 @@
                 <p class="launch-note">Stay tuned for live fixtures and scores.</p>
             </div>
         </section>
+
+        <a class="marathon-cta" href="{% url 'pages:marathon' %}">
+            <div>
+                <span class="marathon-cta-kicker">IASE 2026–27 &middot; Saturday, Dec 19</span>
+                <span class="marathon-cta-title">
+                    Marathon Participants List{% if marathon_count %} ({{ marathon_count }} Runners){% endif %}
+                </span>
+            </div>
+            <span aria-hidden="true" style="font-size: 1.1rem; color: #86efac;">&rarr;</span>
+        </a>
 
         <div class="divider" aria-hidden="true"></div>
 

@@ -16,4 +16,6 @@ staticfiles/staticfiles.json
 
 # data files
 *.csv
-
+# private import data
+data_tsv/
+*.tsv
