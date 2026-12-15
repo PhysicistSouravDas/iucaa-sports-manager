@@ -1,0 +1,11 @@
+<span class="{% if m.s1_winner %}winner-name{% endif %}{% if m.status == 'cancelled' %} cancelled-name{% endif %}">{{ m.s1_name }}{% if m.s1_winner %} <span class="trophy-icon">&#127942;</span>{% endif %}</span>{% if m.s1_badge %} <span class="seed-badge">{{ m.s1_badge }}</span>{% endif %}
+<span class="vs-badge{% if m.status == 'cancelled' %} cancelled-vs{% endif %}">VS</span>
+<span class="{% if m.s2_winner %}winner-name{% endif %}{% if m.status == 'cancelled' %} cancelled-name{% endif %}">{{ m.s2_name }}{% if m.s2_winner %} <span class="trophy-icon">&#127942;</span>{% endif %}</span>{% if m.s2_badge %} <span class="seed-badge">{{ m.s2_badge }}</span>{% endif %}
+{% if m.score %}<div class="match-score">{{ m.score }}</div>{% endif %}
+{% if m.status == 'live' %}<div class="status-line"><span class="blink-dot"></span> <span class="live-pill-text">LIVE</span></div>
+{% elif m.status == 'walkover' %}<div class="status-line status-walkover">(Walkover)</div>
+{% elif m.status == 'rescheduled' %}<div class="status-line status-rescheduled">(Rescheduled)</div>
+{% elif m.status == 'cancelled' %}<div class="status-line status-cancelled">(Cancelled)</div>
+{% elif m.is_draw %}<div class="status-line status-draw">(Draw)</div>{% endif %}
+{% if m.status_reason %}<div class="status-reason">{{ m.status_reason }}</div>{% endif %}
+

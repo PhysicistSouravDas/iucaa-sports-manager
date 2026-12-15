@@ -2,15 +2,18 @@
 Public page views for IASE 2026-27.
 """
 
+from collections import defaultdict
+from datetime import date, datetime, time, timedelta
 from pathlib import Path
 from urllib.parse import quote
 
 from django.conf import settings
-from django.db.models import Prefetch
+from django.db.models import Count, Min, Prefetch
 from django.http import HttpRequest, HttpResponse
-from django.shortcuts import render
+from django.shortcuts import get_object_or_404, render
+from django.utils import timezone
 
-from tournaments.models import Category, MarathonEntry, Season
+from tournaments.models import Category, MarathonEntry, Match, Season, Sport
 
 
 def _format_file_size(size_bytes: int) -> str:
@@ -60,8 +63,175 @@ def _get_rules_documents(season_slug: str) -> tuple[list[dict], list[dict]]:
     return general_docs, sport_docs
 
 
+def _day_bounds(target_date: date) -> tuple[datetime, datetime]:
+    """Return timezone-aware [start, next_day_start) bounds in the active timezone."""
+    tz = timezone.get_current_timezone()
+    start_dt = datetime.combine(target_date, time.min, tzinfo=tz)
+    return start_dt, start_dt + timedelta(days=1)
+
+
+def _serialize_match(m: Match) -> dict:
+    """Normalize a Match instance into a template-friendly dict."""
+    local_dt = timezone.localtime(m.scheduled_at) if m.scheduled_at else None
+    s1_name = m.side1.display_name if m.side1 else (m.side1_label or 'TBD')
+    s2_name = m.side2.display_name if m.side2 else (m.side2_label or 'TBD')
+    s1_badge = m.side1_label if (m.side1 and m.side1_label) else ''
+    s2_badge = m.side2_label if (m.side2 and m.side2_label) else ''
+
+    is_done = m.status in (Match.Status.COMPLETED, Match.Status.WALKOVER)
+    return {
+        'id': m.pk,
+        'code': m.match_code,
+        'sport_slug': m.category.sport.slug,
+        'sport_name': m.category.sport.name,
+        'category_name': m.category.name,
+        'category_slug': m.category.slug,
+        'stage': m.stage,
+        'stage_display': m.get_stage_display(),
+        'is_knockout': m.stage != Match.Stage.GROUP,
+        'is_final': m.stage == Match.Stage.FINAL,
+        'group_name': m.group_name,
+        'venue': m.venue,
+        'local_dt': local_dt,
+        's1_name': s1_name,
+        's2_name': s2_name,
+        's1_badge': s1_badge,
+        's2_badge': s2_badge,
+        's1_winner': is_done and m.winner_side == Match.WinnerSide.SIDE_1,
+        's2_winner': is_done and m.winner_side == Match.WinnerSide.SIDE_2,
+        'is_draw': is_done and m.winner_side == Match.WinnerSide.DRAW,
+        'status': m.status,
+        'status_reason': m.status_reason,
+        'score': m.score_summary,
+    }
+
+
+def _group_carrom_slots(matches: list[dict]) -> list[dict]:
+    """Group Carrom matches by time slot into Board-1 / Board-2 pairs."""
+    slots: dict[datetime, dict] = {}
+    for m in matches:
+        key = m['local_dt']
+        if key not in slots:
+            slots[key] = {'time': key, 'b1': None, 'b2': None}
+        venue_norm = (m['venue'] or '').lower().replace(' ', '')
+        if '1' in venue_norm and slots[key]['b1'] is None:
+            slots[key]['b1'] = m
+        elif '2' in venue_norm and slots[key]['b2'] is None:
+            slots[key]['b2'] = m
+        elif slots[key]['b1'] is None:
+            slots[key]['b1'] = m
+        else:
+            slots[key]['b2'] = m
+    return [slots[k] for k in sorted(slots.keys())]
+
+
+def _partition_day_matches(qs) -> dict:
+    """Split a day's Match queryset into badminton, carrom slots, and table tennis."""
+    badminton = []
+    carrom = []
+    tt = []
+    other = []
+
+    for m in qs:
+        item = _serialize_match(m)
+        slug = item['sport_slug']
+        if slug == 'badminton':
+            badminton.append(item)
+        elif slug == 'carrom':
+            carrom.append(item)
+        elif slug == 'table-tennis':
+            tt.append(item)
+        else:
+            other.append(item)
+
+    return {
+        'badminton': badminton,
+        'carrom_slots': _group_carrom_slots(carrom),
+        'tt': tt,
+        'other': other,
+        'has_any': bool(badminton or carrom or tt or other),
+    }
+
+
+def _build_daily_board_context(active_season: Season | None) -> dict:
+    """Build IST Today's Fixtures and Yesterday's Results context."""
+    today = timezone.localdate()
+    yesterday = today - timedelta(days=1)
+
+    empty = {
+        'badminton': [],
+        'carrom_slots': [],
+        'tt': [],
+        'other': [],
+        'has_any': False,
+    }
+    if active_season is None:
+        return {
+            'today_date': today,
+            'yesterday_date': yesterday,
+            'today_board': empty,
+            'yesterday_board': empty,
+            'next_match_date': None,
+            'first_match_iso': None,
+            'has_live_match': False,
+        }
+
+    today_start, today_end = _day_bounds(today)
+    yest_start, yest_end = _day_bounds(yesterday)
+
+    base_qs = Match.objects.filter(category__season=active_season).select_related(
+        'category',
+        'category__sport',
+        'side1',
+        'side2',
+    )
+
+    today_qs = list(
+        base_qs.filter(scheduled_at__gte=today_start, scheduled_at__lt=today_end).order_by(
+            'scheduled_at',
+            'match_code',
+            'pk',
+        )
+    )
+    yest_qs = list(
+        base_qs.filter(scheduled_at__gte=yest_start, scheduled_at__lt=yest_end).order_by(
+            'scheduled_at',
+            'match_code',
+            'pk',
+        )
+    )
+
+    today_board = _partition_day_matches(today_qs)
+    yesterday_board = _partition_day_matches(yest_qs)
+
+    next_match_date = None
+    if not today_board['has_any']:
+        next_match = (
+            base_qs.filter(scheduled_at__gte=today_end)
+            .exclude(status=Match.Status.CANCELLED)
+            .order_by('scheduled_at')
+            .first()
+        )
+        if next_match and next_match.scheduled_at:
+            next_match_date = timezone.localtime(next_match.scheduled_at).date()
+
+    active_today = [m for m in today_qs if m.status != Match.Status.CANCELLED and m.scheduled_at]
+    first_match_iso = timezone.localtime(active_today[0].scheduled_at).isoformat() if active_today else None
+    has_live_match = any(m.status == Match.Status.LIVE for m in today_qs)
+
+    return {
+        'today_date': today,
+        'yesterday_date': yesterday,
+        'today_board': today_board,
+        'yesterday_board': yesterday_board,
+        'next_match_date': next_match_date,
+        'first_match_iso': first_match_iso,
+        'has_live_match': has_live_match,
+    }
+
+
 def home(request: HttpRequest) -> HttpResponse:
-    """Render the IASE 2026-27 landing and archive portal page."""
+    """Render the IASE 2026-27 homepage with live fixtures and results."""
     active_season = Season.objects.filter(is_active=True).first()
     season_slug = active_season.slug if active_season else '2026-27'
 
@@ -75,15 +245,20 @@ def home(request: HttpRequest) -> HttpResponse:
     general_docs, sport_docs = _get_rules_documents(season_slug)
     rules_count = len(general_docs) + len(sport_docs)
 
-    return render(
-        request,
-        'pages/index.html',
-        {
-            'season': active_season,
-            'marathon_count': marathon_count,
-            'rules_count': rules_count,
-        },
-    )
+    context = {
+        'season': active_season,
+        'marathon_count': marathon_count,
+        'rules_count': rules_count,
+    }
+    context.update(_build_daily_board_context(active_season))
+    return render(request, 'pages/index.html', context)
+
+
+def live_board(request: HttpRequest) -> HttpResponse:
+    """Return the server-rendered daily match board partial for 30s auto-refresh."""
+    active_season = Season.objects.filter(is_active=True).first()
+    context = _build_daily_board_context(active_season)
+    return render(request, 'pages/_daily_board.html', context)
 
 
 def marathon(request: HttpRequest) -> HttpResponse:
@@ -154,6 +329,109 @@ def rules(request: HttpRequest) -> HttpResponse:
             'general_docs': general_docs,
             'sport_docs': sport_docs,
             'total_docs': len(general_docs) + len(sport_docs),
+        },
+    )
+
+
+def match_hub(request: HttpRequest) -> HttpResponse:
+    """Hub listing all sports with published match schedules."""
+    active_season = Season.objects.filter(is_active=True).first()
+    sports_list = []
+
+    if active_season is not None:
+        now = timezone.now()
+        sports = (
+            Sport.objects.filter(categories__season=active_season, categories__matches__isnull=False)
+            .exclude(scoring_format=Sport.ScoringFormat.TIMED_RACE)
+            .annotate(
+                total_matches=Count('categories__matches', distinct=True),
+                first_match=Min('categories__matches__scheduled_at'),
+            )
+            .order_by('display_order', 'name')
+        )
+        for sp in sports:
+            next_m = (
+                Match.objects.filter(
+                    category__season=active_season,
+                    category__sport=sp,
+                    scheduled_at__gte=now,
+                )
+                .exclude(status__in=[Match.Status.COMPLETED, Match.Status.WALKOVER, Match.Status.CANCELLED])
+                .order_by('scheduled_at')
+                .first()
+            )
+            sports_list.append(
+                {
+                    'name': sp.name,
+                    'slug': sp.slug,
+                    'total_matches': sp.total_matches,
+                    'next_dt': timezone.localtime(next_m.scheduled_at) if (next_m and next_m.scheduled_at) else None,
+                }
+            )
+
+    return render(
+        request,
+        'pages/match.html',
+        {
+            'season': active_season,
+            'sports_list': sports_list,
+        },
+    )
+
+
+def sport_schedule(request: HttpRequest, sport_slug: str) -> HttpResponse:
+    """Render Fixtures and Results tabs for a specific sport."""
+    active_season = Season.objects.filter(is_active=True).first()
+    sport = get_object_or_404(Sport, slug=sport_slug)
+
+    today = timezone.localdate()
+    today_start, _ = _day_bounds(today)
+
+    upcoming_days = []
+    completed_days = []
+    categories = []
+
+    if active_season is not None:
+        categories = list(
+            Category.objects.filter(season=active_season, sport=sport).order_by('display_order', 'name')
+        )
+        all_matches = list(
+            Match.objects.filter(category__season=active_season, category__sport=sport)
+            .select_related('category', 'category__sport', 'side1', 'side2')
+            .order_by('scheduled_at', 'match_code', 'pk')
+        )
+
+        # Upcoming fixtures: today onwards (includes today's completed matches dimmed)
+        upcoming_by_date: dict[date, list[dict]] = defaultdict(list)
+        completed_by_date: dict[date, list[dict]] = defaultdict(list)
+
+        for m in all_matches:
+            item = _serialize_match(m)
+            local_date = item['local_dt'].date() if item['local_dt'] else today
+
+            if m.scheduled_at is None or m.scheduled_at >= today_start:
+                upcoming_by_date[local_date].append(item)
+
+            if m.status in (Match.Status.COMPLETED, Match.Status.WALKOVER):
+                completed_by_date[local_date].append(item)
+
+        for d in sorted(upcoming_by_date.keys()):
+            upcoming_days.append({'date': d, 'matches': upcoming_by_date[d]})
+
+        for d in sorted(completed_by_date.keys(), reverse=True):
+            completed_days.append({'date': d, 'matches': completed_by_date[d]})
+
+    return render(
+        request,
+        'pages/sport_schedule.html',
+        {
+            'season': active_season,
+            'sport': sport,
+            'categories': categories,
+            'upcoming_days': upcoming_days,
+            'completed_days': completed_days,
+            'has_upcoming': bool(upcoming_days),
+            'has_results': bool(completed_days),
         },
     )
 

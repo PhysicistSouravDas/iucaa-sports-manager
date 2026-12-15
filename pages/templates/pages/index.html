@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="IUCAA Annual Sports Events 2026–27 launching this December. Revisit the complete 2025–26 archive, Hall of Fame, standings, and results.">
+    <meta name="description" content="IUCAA Annual Sports Events 2026–27 — Live fixtures, results, schedules, rules, and Marathon list.">
     <meta name="theme-color" content="#050814">
     <title>IUCAA Annual Sports Events 2026–27</title>
     <link rel="icon" type="image/x-icon" href="{% static 'pages/img/favicon.ico' %}">
@@ -14,37 +14,28 @@
     <style>
         :root {
             --bg-deep: #050814;
-            --card-bg: rgba(13, 20, 38, 0.78);
-            --card-border: rgba(125, 211, 252, 0.18);
+            --card-bg: rgba(13, 20, 38, 0.82);
+            --card-border: rgba(125, 211, 252, 0.2);
+            --surface-soft: rgba(255, 255, 255, 0.04);
             --text-primary: #f8fafc;
             --text-secondary: #cbd5e1;
             --text-muted: #94a3b8;
-            --accent-cyan: #38bdf8;
-            --accent-teal: #2dd4bf;
+            --accent-cyan: #4db8ff;
             --accent-gold: #fbbf24;
-            --surface-soft: rgba(255, 255, 255, 0.04);
-            --surface-hover: rgba(56, 189, 248, 0.12);
+            --accent-green: #4ade80;
         }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        html, body {
-            min-height: 100%;
-        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
             min-height: 100dvh;
             font-family: 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
             color: var(--text-primary);
-            background: radial-gradient(circle at 50% 15%, #162344 0%, var(--bg-deep) 68%, #02040a 100%);
+            background: radial-gradient(circle at 50% 10%, #162344 0%, var(--bg-deep) 68%, #02040a 100%);
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 20px 20px 56px;
+            padding: 24px 18px 110px;
             overflow-x: hidden;
             position: relative;
         }
@@ -70,59 +61,41 @@
             to { opacity: 0.9; transform: scale(1.15); }
         }
 
-        .orbit-glow {
-            position: fixed;
-            width: 560px;
-            height: 560px;
-            border-radius: 50%;
-            border: 1px solid rgba(56, 189, 248, 0.08);
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            pointer-events: none;
-            z-index: 0;
-            box-shadow: 0 0 120px rgba(56, 189, 248, 0.06) inset;
-        }
-
         .hero-card {
             position: relative;
             z-index: 2;
             width: 100%;
-            max-width: 780px;
+            max-width: 840px;
             margin: auto 0;
             background: var(--card-bg);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
             border: 1px solid var(--card-border);
             border-radius: 24px;
-            padding: 28px 36px 22px;
+            padding: 30px 36px 26px;
             text-align: center;
             box-shadow:
                 0 24px 64px rgba(0, 0, 0, 0.55),
-                0 0 36px rgba(56, 189, 248, 0.08);
+                inset 0 1px 0 rgba(255, 255, 255, 0.08);
         }
 
-        .logo-wrap {
-            margin-bottom: 12px;
-        }
-
+        .logo-wrap { margin-bottom: 12px; }
         .logo-wrap img {
             width: 72px;
             height: auto;
-            border-radius: 10px;
-            filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.22));
+            filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.24));
         }
 
         .season-pill {
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            padding: 5px 13px;
+            padding: 5px 14px;
             border-radius: 999px;
             background: rgba(56, 189, 248, 0.12);
             border: 1px solid rgba(56, 189, 248, 0.35);
             color: #7dd3fc;
-            font-size: 0.78rem;
+            font-size: 0.74rem;
             font-weight: 600;
             letter-spacing: 0.06em;
             text-transform: uppercase;
@@ -130,178 +103,349 @@
         }
 
         .pulse-dot {
-            width: 8px;
-            height: 8px;
+            width: 7px;
+            height: 7px;
             border-radius: 50%;
-            background: var(--accent-teal);
-            box-shadow: 0 0 10px var(--accent-teal);
+            background: #2dd4bf;
+            box-shadow: 0 0 10px #2dd4bf;
             animation: pulse 2s ease-in-out infinite;
         }
 
         @keyframes pulse {
             0%, 100% { transform: scale(1); opacity: 1; }
-            50% { transform: scale(1.35); opacity: 0.55; }
+            50% { transform: scale(1.35); opacity: 0.5; }
         }
 
         h1 {
-            font-size: clamp(1.7rem, 4.2vw, 2.25rem);
+            font-size: clamp(1.55rem, 4.2vw, 2.2rem);
             font-weight: 700;
-            line-height: 1.22;
-            letter-spacing: -0.01em;
+            line-height: 1.2;
             background: linear-gradient(110deg, #ffffff 15%, #bae6fd 65%, #38bdf8 100%);
             -webkit-background-clip: text;
             background-clip: text;
             -webkit-text-fill-color: transparent;
-            margin-bottom: 8px;
+            margin-bottom: 14px;
         }
 
-        .subtitle {
-            color: var(--text-secondary);
-            font-size: 0.93rem;
-            line-height: 1.55;
-            max-width: 620px;
-            margin: 0 auto 18px;
-        }
-
-        .launch-panel {
-            background: linear-gradient(145deg, rgba(56, 189, 248, 0.1), rgba(45, 212, 191, 0.05));
-            border: 1px solid rgba(56, 189, 248, 0.25);
-            border-radius: 16px;
-            padding: 16px 20px;
-            margin-bottom: 18px;
-        }
-
-        .launch-kicker {
-            font-size: 0.74rem;
-            font-weight: 600;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
-            color: #7dd3fc;
-            margin-bottom: 6px;
-        }
-
-        .launch-headline {
-            font-size: clamp(1rem, 4.1vw, 1.25rem);
-            font-weight: 600;
-            color: var(--text-primary);
-            margin-bottom: 4px;
-        }
-
-        .launch-note {
-            font-size: 0.85rem;
-            color: var(--text-muted);
-        }
-
-        .countdown-grid {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
+        .status-strip {
+            display: inline-flex;
+            align-items: center;
             gap: 10px;
-            margin-top: 14px;
+            padding: 7px 18px;
+            border-radius: 999px;
+            background: rgba(5, 10, 24, 0.55);
+            border: 1px solid rgba(77, 184, 255, 0.28);
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
         }
 
-        .countdown-cell {
-            background: rgba(5, 8, 20, 0.65);
-            border: 1px solid rgba(125, 211, 252, 0.2);
-            border-radius: 12px;
-            padding: 12px 6px;
-        }
-
-        .countdown-value {
-            display: block;
-            font-size: clamp(1.35rem, 4vw, 1.85rem);
+        #event-status-value {
+            font-family: 'Courier New', monospace;
             font-weight: 700;
-            line-height: 1.1;
-            color: #ffffff;
-            font-variant-numeric: tabular-nums;
+            color: var(--accent-cyan);
         }
 
-        .countdown-label {
-            display: block;
-            margin-top: 4px;
-            font-size: 0.68rem;
-            font-weight: 500;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            color: var(--text-muted);
-        }
-
-        .hidden {
-            display: none !important;
-        }
-
-        .action-grid {
+        .nav-grid {
             display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 12px;
-            margin-bottom: 18px;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+            margin-bottom: 24px;
         }
 
-        .marathon-cta,
-	.rules-cta {
+        .nav-card {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 14px;
-            width: 100%;
-            padding: 14px 18px;
+            gap: 10px;
+            padding: 12px 15px;
             border-radius: 14px;
             text-align: left;
             text-decoration: none;
-            transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+            transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
         }
 
-        .marathon-cta {
+        .nav-card:hover,
+        .nav-card:focus-visible {
+            transform: translateY(-2px);
+            outline: none;
+        }
+
+        .nav-card-schedules {
+            background: linear-gradient(135deg, rgba(77, 184, 255, 0.18), rgba(14, 165, 233, 0.06));
+            border: 1px solid rgba(77, 184, 255, 0.42);
+            color: #e0f2fe;
+        }
+        .nav-card-schedules:hover { border-color: var(--accent-cyan); }
+
+        .nav-card-marathon {
             background: linear-gradient(135deg, rgba(74, 222, 128, 0.16), rgba(34, 197, 94, 0.06));
             border: 1px solid rgba(74, 222, 128, 0.42);
             color: #dcfce7;
         }
+        .nav-card-marathon:hover { border-color: var(--accent-green); }
 
-        .marathon-cta:hover,
-        .marathon-cta:focus-visible {
-            transform: translateY(-2px);
-            border-color: #4ade80;
-            background: linear-gradient(135deg, rgba(74, 222, 128, 0.24), rgba(34, 197, 94, 0.12));
-            outline: none;
+        .nav-card-rules {
+            background: linear-gradient(135deg, rgba(167, 139, 250, 0.16), rgba(139, 92, 246, 0.06));
+            border: 1px solid rgba(167, 139, 250, 0.4);
+            color: #ede9fe;
         }
+        .nav-card-rules:hover { border-color: #c4b5fd; }
 
-        .rules-cta {
-            background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(14, 165, 233, 0.06));
-            border: 1px solid rgba(56, 189, 248, 0.42);
-            color: #e0f2fe;
-        }
-
-        .rules-cta:hover,
-        .rules-cta:focus-visible {
-            transform: translateY(-2px);
-            border-color: var(--accent-cyan);
-            background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(14, 165, 233, 0.12));
-            outline: none;
-        }
-
-        .marathon-cta-kicker,
-        .rules-cta-kicker {
+        .nav-kicker {
             display: block;
-            font-size: 0.72rem;
+            font-size: 0.68rem;
             font-weight: 600;
             letter-spacing: 0.08em;
             text-transform: uppercase;
+            opacity: 0.85;
             margin-bottom: 2px;
         }
 
-        .marathon-cta-kicker { color: #86efac; }
-        .rules-cta-kicker { color: #7dd3fc; }
-
-        .marathon-cta-title,
-        .rules-cta-title {
-            font-size: 0.94rem;
+        .nav-title {
+            font-size: 0.9rem;
             font-weight: 600;
             color: #ffffff;
         }
 
+        /* ---------- DAILY MATCH BOARD (2025-26 STYLE) ---------- */
+        .board-section { margin-top: 8px; }
+        .board-results { margin-top: 34px; }
+
+        .board-date-title {
+            font-size: 1.15rem;
+            font-weight: 400;
+            color: #e2e8f0;
+            letter-spacing: 0.03em;
+            margin-bottom: 14px;
+        }
+
+        .results-title {
+            text-decoration: underline;
+            text-underline-offset: 6px;
+            text-decoration-color: rgba(148, 163, 184, 0.5);
+        }
+
+        .sport-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 22px;
+            margin-bottom: 10px;
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--accent-cyan);
+            text-shadow: 0 0 10px rgba(77, 184, 255, 0.25);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            padding-bottom: 6px;
+        }
+
+        .sport-more-link {
+            font-size: 0.74rem;
+            font-weight: 500;
+            text-transform: none;
+            letter-spacing: 0.02em;
+            color: #7dd3fc;
+            text-decoration: none;
+        }
+        .sport-more-link:hover { text-decoration: underline; }
+
+        .match-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 16px;
+            font-size: 0.88rem;
+        }
+
+        .match-table th,
+        .match-table td {
+            padding: 11px 8px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            vertical-align: middle;
+        }
+
+        .match-table th {
+            color: #a0d8ef;
+            font-weight: 500;
+            text-transform: uppercase;
+            font-size: 0.76rem;
+            letter-spacing: 0.06em;
+        }
+
+        .match-table tr:last-child td { border-bottom: none; }
+        .match-table tbody tr:hover { background: rgba(255, 255, 255, 0.04); }
+
+        .col-time { width: 98px; }
+        .col-cat { width: 175px; }
+
+        .time-slot {
+            font-family: 'Courier New', monospace;
+            color: #cbd5e1;
+            font-size: 0.84rem;
+            white-space: nowrap;
+        }
+
+        .match-code-sub {
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .match-cell { line-height: 1.5; }
+
+        .vs-badge {
+            color: #ffcc00;
+            font-weight: 700;
+            font-style: italic;
+            margin: 0 6px;
+            font-size: 0.82rem;
+        }
+
+        .seed-badge {
+            display: inline-block;
+            font-size: 0.68rem;
+            color: #cbd5e1;
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            padding: 0 5px;
+            border-radius: 4px;
+            margin-left: 3px;
+            vertical-align: middle;
+        }
+
+        .winner-name {
+            color: #ffe600;
+            text-shadow: 0 0 10px rgba(255, 230, 0, 0.35);
+            font-weight: 700;
+        }
+
+        .trophy-icon { font-size: 0.95rem; }
+
+        .cancelled-name {
+            text-decoration: line-through;
+            opacity: 0.55;
+        }
+        .cancelled-vs {
+            filter: grayscale(1);
+            opacity: 0.5;
+        }
+
+        .match-score {
+            color: var(--accent-cyan);
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-top: 4px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .status-line {
+            margin-top: 4px;
+            font-size: 0.72rem;
+            font-weight: 600;
+        }
+
+        .blink-dot {
+            display: inline-block;
+            width: 9px;
+            height: 9px;
+            background-color: #ff3333;
+            border-radius: 50%;
+            box-shadow: 0 0 8px rgba(255, 51, 51, 0.85);
+            animation: blink-animation 1.4s infinite ease-in-out;
+            vertical-align: middle;
+        }
+
+        @keyframes blink-animation {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.35; transform: scale(0.8); }
+        }
+
+        .live-pill-text {
+            color: #ff3333;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            margin-left: 3px;
+        }
+
+        .status-walkover { color: #ff9900; }
+        .status-rescheduled { color: #fbbf24; }
+        .status-cancelled { color: #ff6b6b; }
+        .status-draw { color: #94a3b8; }
+
+        .status-reason {
+            font-size: 0.74rem;
+            color: #cbd5e1;
+            font-style: italic;
+            margin-top: 2px;
+        }
+
+        .cat-cell { font-size: 0.82rem; color: var(--text-secondary); }
+        .cat-sub { font-size: 0.72rem; color: var(--text-muted); }
+
+        .board-meta {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-top: 3px;
+        }
+
+        .stage-inline {
+            color: #ffcc00;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .stage-tag {
+            display: inline-block;
+            margin-top: 4px;
+            padding: 1px 7px;
+            border-radius: 4px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            background: rgba(77, 184, 255, 0.18);
+            color: var(--accent-cyan);
+        }
+
+        .stage-final {
+            background: linear-gradient(135deg, #ffd700, #ffb300);
+            color: #000000;
+        }
+
+        .muted-dash { color: #64748b; font-size: 0.8rem; }
+
+        .no-matches-row {
+            padding: 12px 8px;
+            font-size: 0.8rem;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+        }
+
+        .rest-day-card {
+            padding: 20px 16px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px dashed rgba(148, 163, 184, 0.28);
+            color: var(--text-secondary);
+            font-size: 0.92rem;
+            margin: 12px 0 8px;
+        }
+
+        .rest-day-next {
+            margin-top: 8px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+        .rest-day-next strong { color: #7dd3fc; }
+        .rest-day-next a { color: var(--accent-cyan); text-decoration: none; }
+        .rest-day-next a:hover { text-decoration: underline; }
+
+        /* ---------- ARCHIVE GATEWAY ---------- */
         .divider {
             height: 1px;
             background: linear-gradient(90deg, transparent, rgba(148, 163, 184, 0.25), transparent);
-            margin: 16px 0;
+            margin: 28px 0 22px;
         }
 
         .archive-section {
@@ -316,15 +460,15 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
+            gap: 10px;
             flex-wrap: wrap;
-            margin-bottom: 8px;
+            margin-bottom: 10px;
         }
 
-        .archive-eyebrow {
-            font-size: 0.74rem;
+        .archive-kicker {
+            font-size: 0.72rem;
             font-weight: 600;
-            letter-spacing: 0.08em;
+            letter-spacing: 0.09em;
             text-transform: uppercase;
             color: var(--accent-gold);
         }
@@ -333,15 +477,8 @@
             font-size: 0.72rem;
             color: var(--text-muted);
             background: rgba(255, 255, 255, 0.05);
-            padding: 3px 9px;
+            padding: 2px 10px;
             border-radius: 999px;
-        }
-
-        .archive-copy {
-            font-size: 0.86rem;
-            line-height: 1.55;
-            color: var(--text-secondary);
-            margin-bottom: 12px;
         }
 
         .archive-cta {
@@ -349,56 +486,42 @@
             align-items: center;
             justify-content: space-between;
             width: 100%;
-            padding: 11px 16px;
+            padding: 10px 16px;
             border-radius: 12px;
             background: linear-gradient(135deg, rgba(251, 191, 36, 0.18), rgba(245, 158, 11, 0.08));
             border: 1px solid rgba(251, 191, 36, 0.45);
             color: #fef3c7;
-            font-size: 0.94rem;
+            font-size: 0.9rem;
             font-weight: 600;
             text-decoration: none;
-            transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+            transition: transform 0.16s ease, border-color 0.16s ease;
         }
-
-        .archive-cta:hover,
-        .archive-cta:focus-visible {
-            transform: translateY(-2px);
-            border-color: var(--accent-gold);
-            background: linear-gradient(135deg, rgba(251, 191, 36, 0.28), rgba(245, 158, 11, 0.14));
-            outline: none;
-        }
+        .archive-cta:hover { transform: translateY(-1px); border-color: var(--accent-gold); }
 
         .quick-links {
             display: flex;
             flex-wrap: wrap;
             gap: 8px;
-            margin-top: 12px;
+            margin-top: 10px;
         }
 
         .quick-link {
             flex: 1 1 auto;
             text-align: center;
-            padding: 8px 11px;
+            padding: 7px 10px;
             border-radius: 10px;
             background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(148, 163, 184, 0.2);
+            border: 1px solid rgba(148, 163, 184, 0.18);
             color: var(--text-secondary);
             font-size: 0.78rem;
             font-weight: 500;
             text-decoration: none;
-            transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+            transition: border-color 0.16s ease, color 0.16s ease;
         }
-
-        .quick-link:hover,
-        .quick-link:focus-visible {
-            background: var(--surface-hover);
-            border-color: rgba(56, 189, 248, 0.45);
-            color: #ffffff;
-            outline: none;
-        }
+        .quick-link:hover { border-color: rgba(125, 211, 252, 0.45); color: #ffffff; }
 
         footer {
-            margin-top: 16px;
+            margin-top: 20px;
             font-size: 0.76rem;
             color: var(--text-muted);
         }
@@ -413,16 +536,8 @@
             z-index: 1;
         }
 
-        .waves {
-            width: 100%;
-            height: 100%;
-            display: block;
-        }
-
-        .parallax > use {
-            animation: drift 24s cubic-bezier(0.55, 0.5, 0.45, 0.5) infinite;
-        }
-
+        .waves { width: 100%; height: 100%; display: block; }
+        .parallax > use { animation: drift 24s cubic-bezier(0.55, 0.5, 0.45, 0.5) infinite; }
         .parallax > use:nth-child(1) { animation-delay: -2s; animation-duration: 12s; }
         .parallax > use:nth-child(2) { animation-delay: -3s; animation-duration: 16s; }
         .parallax > use:nth-child(3) { animation-delay: -4s; animation-duration: 21s; }
@@ -433,137 +548,73 @@
             100% { transform: translate3d(85px, 0, 0); }
         }
 
-        @media (max-width: 600px) {
-            body {
-	        padding: 10px 8px 44px;    
-	    }
-            .action-grid {
-                grid-template-columns: 1fr;
-            }
-            .hero-card {
-                padding: 20px 16px 18px;
-		border-radius: 16px;
-            }
-	    .logo-wrap img {
-	    	width: 62px;
-	    }
-	    .subtitle {
-	    	font-size: 0.86rem;
-		margin-bottom: 14px;
-	    }
-	    .launch-panel,
-	    .archive-section {
-	    	padding: 14px;
-	    }
-            .countdown-grid {
-                gap: 7px;
-            }
-	    .quick-links {
-	    	display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-	    }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            .star,
-            .pulse-dot,
-            .parallax > use {
-                animation: none;
-            }
-            .archive-cta {
-                transition: none;
-            }
+        @media (max-width: 680px) {
+            body { padding: 10px 8px 96px; }
+            .hero-card { padding: 20px 14px 20px; border-radius: 16px; }
+            .nav-grid { grid-template-columns: 1fr; }
+            .match-table { font-size: 0.82rem; }
+            .match-table th, .match-table td { padding: 8px 4px; }
+            .col-time { width: 72px; }
+            .col-cat { width: 105px; }
+            .quick-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
     </style>
 </head>
 <body>
     <div id="starfield" aria-hidden="true"></div>
-    <div class="orbit-glow" aria-hidden="true"></div>
 
     <main class="hero-card">
         <div class="logo-wrap">
-            <img src="{% static 'pages/img/iucaa_logo.svg' %}" alt="IUCAA Logo" width="84" height="84">
+            <img src="{% static 'pages/img/iucaa_logo.svg' %}" alt="IUCAA Logo" width="72" height="72">
         </div>
 
         <div class="season-pill">
             <span class="pulse-dot" aria-hidden="true"></span>
-            <span>IASE 2026–27 &middot; December Edition</span>
+            IASE 2026–27 &middot; Live Portal
         </div>
 
         <h1>IUCAA Annual Sports Events</h1>
 
-        <p class="subtitle">
-            Last season brought thrilling comebacks, close finishes, and unforgettable campus energy.
-            The next edition kicks off this December&mdash;lace up and get ready.
-        </p>
-
-        <section class="launch-panel" aria-live="polite">
-            <div id="coming-soon-view">
-                <div class="launch-kicker">Season Kickoff</div>
-                <div class="launch-headline">Launching Soon &middot; December 2026</div>
-                <p class="launch-note">Schedules, registrations, and the all-new portal are on the way.</p>
-            </div>
-
-            <div id="countdown-view" class="hidden">
-                <div class="launch-kicker">Countdown to Kickoff</div>
-                <div class="countdown-grid">
-                    <div class="countdown-cell">
-                        <span id="cd-days" class="countdown-value">00</span>
-                        <span class="countdown-label">Days</span>
-                    </div>
-                    <div class="countdown-cell">
-                        <span id="cd-hours" class="countdown-value">00</span>
-                        <span class="countdown-label">Hours</span>
-                    </div>
-                    <div class="countdown-cell">
-                        <span id="cd-mins" class="countdown-value">00</span>
-                        <span class="countdown-label">Mins</span>
-                    </div>
-                    <div class="countdown-cell">
-                        <span id="cd-secs" class="countdown-value">00</span>
-                        <span class="countdown-label">Secs</span>
-                    </div>
-                </div>
-            </div>
-
-            <div id="live-view" class="hidden">
-                <div class="launch-kicker">Season Underway</div>
-                <div class="launch-headline">IASE 2026–27 Has Begun!</div>
-                <p class="launch-note">Stay tuned for live fixtures and scores.</p>
-            </div>
-        </section>
-
-        <div class="action-grid">
-            <a class="marathon-cta" href="{% url 'pages:marathon' %}">
-                <div>
-                    <span class="marathon-cta-kicker">Saturday, Dec 19</span>
-                    <span class="marathon-cta-title">
-                        Marathon List{% if marathon_count %} ({{ marathon_count }}){% endif %}
-                    </span>
-                </div>
-                <span aria-hidden="true" style="font-size: 1.1rem; color: #86efac;">&rarr;</span>
-            </a>
-            <a class="rules-cta" href="{% url 'pages:rules' %}">
-                <div>
-                    <span class="rules-cta-kicker">IASE 2026–27</span>
-                    <span class="rules-cta-title">
-                        Rules &amp; Regulations{% if rules_count %} ({{ rules_count }}){% endif %}
-                    </span>
-                </div>
-                <span aria-hidden="true" style="font-size: 1.1rem; color: #7dd3fc;">&rarr;</span>
-            </a>
+        <div class="status-strip">
+            <span>Event Status:</span>
+            <span id="event-status-value">Loading...</span>
         </div>
+
+        <nav class="nav-grid" aria-label="Quick navigation">
+            <a class="nav-card nav-card-schedules" href="{% url 'pages:match' %}">
+                <div>
+                    <span class="nav-kicker">All Sports</span>
+                    <span class="nav-title">Full Schedules</span>
+                </div>
+                <span aria-hidden="true">&rarr;</span>
+            </a>
+            <a class="nav-card nav-card-marathon" href="{% url 'pages:marathon' %}">
+                <div>
+                    <span class="nav-kicker">Sat, Dec 19</span>
+                    <span class="nav-title">Marathon{% if marathon_count %} ({{ marathon_count }}){% endif %}</span>
+                </div>
+                <span aria-hidden="true">&rarr;</span>
+            </a>
+            <a class="nav-card nav-card-rules" href="{% url 'pages:rules' %}">
+                <div>
+                    <span class="nav-kicker">Official PDFs</span>
+                    <span class="nav-title">Rules{% if rules_count %} ({{ rules_count }}){% endif %}</span>
+                </div>
+                <span aria-hidden="true">&rarr;</span>
+            </a>
+        </nav>
+
+        <div id="live-board">
+            {% include 'pages/_daily_board.html' %}
+        </div>
+
         <div class="divider" aria-hidden="true"></div>
 
         <section class="archive-section" aria-label="2025-26 Edition Archive">
             <div class="archive-header">
-                <span class="archive-eyebrow">Relive 2025–26</span>
+                <span class="archive-kicker">Relive 2025–26</span>
                 <span class="archive-tag">6 Sports &middot; Complete Archive</span>
             </div>
-            <p class="archive-copy">
-                Revisit last year's champions, nail-biting finishes, standings tables, marathon timings,
-                and full match schedules from the 2025–26 season.
-            </p>
             <a class="archive-cta" href="/2025-26/">
                 <span>Explore the 2025–26 Archive</span>
                 <span aria-hidden="true">&rarr;</span>
@@ -596,22 +647,11 @@
     </div>
 
     <script>
-        /**
-         * Set an ISO 8601 timestamp with IST offset to enable the live countdown,
-         * e.g., "2026-12-20T17:00:00+05:30". Leave null for "Launching Soon" mode.
-         */
-        const TARGET_DATE = "2026-12-16T18:00:00+05:30";
-
-        /** Populate a lightweight decorative starfield. */
-        function renderStarfield() {
+        (function initStarfield() {
             const container = document.getElementById("starfield");
-            if (!container) {
-                return;
-            }
+            if (!container) return;
             const fragment = document.createDocumentFragment();
-            const starCount = 70;
-
-            for (let i = 0; i < starCount; i += 1) {
+            for (let i = 0; i < 70; i += 1) {
                 const star = document.createElement("span");
                 const size = (Math.random() * 2 + 1).toFixed(1);
                 star.className = "star";
@@ -624,65 +664,62 @@
                 fragment.appendChild(star);
             }
             container.appendChild(fragment);
-        }
+        })();
 
-        /** Initialize either "Launching Soon" or the live countdown timer. */
-        function initCountdown() {
-            if (!TARGET_DATE) {
-                return;
-            }
+        (function initEventStatus() {
+            const statusEl = document.getElementById("event-status-value");
+            if (!statusEl) return;
 
-            const targetMs = Date.parse(TARGET_DATE);
-            if (Number.isNaN(targetMs)) {
-                return;
-            }
-
-            const comingSoonEl = document.getElementById("coming-soon-view");
-            const countdownEl = document.getElementById("countdown-view");
-            const liveEl = document.getElementById("live-view");
-            const daysEl = document.getElementById("cd-days");
-            const hoursEl = document.getElementById("cd-hours");
-            const minsEl = document.getElementById("cd-mins");
-            const secsEl = document.getElementById("cd-secs");
-
-            const pad = (value) => String(value).padStart(2, "0");
+            const firstMatchIso = "{{ first_match_iso|default:'' }}";
+            const endWindowMs = firstMatchIso ? new Date(firstMatchIso).getTime() + (2.5 * 60 * 60 * 1000) : null;
 
             function tick() {
-                const remainingMs = targetMs - Date.now();
-                if (remainingMs <= 0) {
-                    comingSoonEl.classList.add("hidden");
-                    countdownEl.classList.add("hidden");
-                    liveEl.classList.remove("hidden");
-                    return false;
+                const boardHasLive = Boolean(document.querySelector("#live-board .blink-dot"));
+                if (boardHasLive) {
+                    statusEl.innerHTML = '<span class="live-pill-text">LIVE</span> <span class="blink-dot"></span>';
+                    return;
                 }
-
-                const totalSeconds = Math.floor(remainingMs / 1000);
-                const days = Math.floor(totalSeconds / 86400);
-                const hours = Math.floor((totalSeconds % 86400) / 3600);
-                const mins = Math.floor((totalSeconds % 3600) / 60);
-                const secs = totalSeconds % 60;
-
-                daysEl.textContent = pad(days);
-                hoursEl.textContent = pad(hours);
-                minsEl.textContent = pad(mins);
-                secsEl.textContent = pad(secs);
-
-                comingSoonEl.classList.add("hidden");
-                countdownEl.classList.remove("hidden");
-                return true;
+                if (!firstMatchIso) {
+                    statusEl.textContent = "Rest Day";
+                    return;
+                }
+                const now = Date.now();
+                const startMs = new Date(firstMatchIso).getTime();
+                if (now >= endWindowMs) {
+                    statusEl.textContent = "Today's Matches Concluded";
+                    return;
+                }
+                if (now >= startMs) {
+                    statusEl.innerHTML = '<span class="live-pill-text">LIVE</span> <span class="blink-dot"></span>';
+                    return;
+                }
+                const diff = startMs - now;
+                const h = Math.floor(diff / 3600000);
+                const m = Math.floor((diff % 3600000) / 60000);
+                const s = Math.floor((diff % 60000) / 1000);
+                const pad = (n) => String(n).padStart(2, "0");
+                statusEl.textContent = `${pad(h)}h : ${pad(m)}m : ${pad(s)}s`;
             }
 
-            if (tick()) {
-                const timerId = window.setInterval(() => {
-                    if (!tick()) {
-                        window.clearInterval(timerId);
+            tick();
+            setInterval(tick, 1000);
+        })();
+
+        (function initLiveBoardRefresh() {
+            const boardEl = document.getElementById("live-board");
+            if (!boardEl) return;
+            setInterval(async () => {
+                if (document.hidden) return;
+                try {
+                    const resp = await fetch("{% url 'pages:live-board' %}", { cache: "no-store" });
+                    if (resp.ok) {
+                        boardEl.innerHTML = await resp.text();
                     }
-                }, 1000);
-            }
-        }
-
-        renderStarfield();
-        initCountdown();
+                } catch (_err) {
+                    /* Keep existing board on transient network hiccup */
+                }
+            }, 30000);
+        })();
     </script>
 </body>
 </html>

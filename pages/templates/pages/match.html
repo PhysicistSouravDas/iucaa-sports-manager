@@ -1,0 +1,204 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#050814">
+    <title>Match Schedules · IASE 2026–27</title>
+    <link rel="icon" type="image/x-icon" href="{% static 'pages/img/favicon.ico' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep: #050814;
+            --card-bg: rgba(13, 20, 38, 0.84);
+            --card-border: rgba(125, 211, 252, 0.2);
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --accent-cyan: #4db8ff;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            min-height: 100dvh;
+            font-family: 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--text-primary);
+            background: radial-gradient(circle at 50% 10%, #162344 0%, var(--bg-deep) 68%, #02040a 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 24px 18px 104px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        #starfield { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+        .star { position: absolute; border-radius: 50%; background: #ffffff; opacity: 0.75; animation: twinkle var(--duration, 4s) ease-in-out infinite alternate; }
+        @keyframes twinkle { from { opacity: 0.2; } to { opacity: 0.9; } }
+
+        .page-card {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 780px;
+            margin: auto 0;
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--card-border);
+            border-radius: 22px;
+            padding: 32px 36px 26px;
+            text-align: center;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+        }
+
+        .page-header img { width: 68px; height: auto; margin-bottom: 12px; }
+
+        h1 {
+            font-size: clamp(1.55rem, 4vw, 2.05rem);
+            font-weight: 700;
+            background: linear-gradient(110deg, #ffffff 15%, #bae6fd 65%, #38bdf8 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 4px;
+        }
+
+        .subtitle { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 16px; }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: rgba(77, 184, 255, 0.12);
+            border: 1px solid rgba(77, 184, 255, 0.35);
+            color: #7dd3fc;
+            font-size: 0.82rem;
+            font-weight: 500;
+            text-decoration: none;
+            margin-bottom: 20px;
+        }
+        .back-link:hover { background: rgba(77, 184, 255, 0.22); }
+
+        .notice-bar {
+            padding: 10px 14px;
+            border-radius: 12px;
+            background: rgba(239, 68, 68, 0.14);
+            border: 1px solid rgba(248, 113, 113, 0.45);
+            color: #fecaca;
+            font-size: 0.82rem;
+            margin-bottom: 20px;
+        }
+
+        .sport-list { display: flex; flex-direction: column; gap: 10px; text-align: left; }
+
+        .sport-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 16px 20px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            text-decoration: none;
+            color: var(--text-primary);
+            transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+        }
+
+        .sport-row:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent-cyan);
+            background: rgba(77, 184, 255, 0.09);
+        }
+
+        .sport-name { font-size: 1.05rem; font-weight: 600; margin-bottom: 2px; }
+        .sport-meta { font-size: 0.78rem; color: var(--text-muted); }
+        .sport-arrow { font-size: 1.15rem; color: var(--accent-cyan); font-weight: 600; }
+
+        footer { margin-top: 24px; font-size: 0.76rem; color: var(--text-muted); }
+
+        .waves-wrap { position: fixed; bottom: 0; left: 0; width: 100%; height: 92px; pointer-events: none; z-index: 1; }
+        .waves { width: 100%; height: 100%; display: block; }
+        .parallax > use { animation: drift 24s cubic-bezier(0.55, 0.5, 0.45, 0.5) infinite; }
+        @keyframes drift { 0% { transform: translate3d(-90px, 0, 0); } 100% { transform: translate3d(85px, 0, 0); } }
+
+        @media (max-width: 600px) {
+            body { padding: 10px 8px 96px; }
+            .page-card { padding: 22px 16px 20px; border-radius: 16px; }
+        }
+    </style>
+</head>
+<body>
+    <div id="starfield" aria-hidden="true"></div>
+
+    <main class="page-card">
+        <header class="page-header">
+            <img src="{% static 'pages/img/iucaa_logo.svg' %}" alt="IUCAA Logo" width="68" height="68">
+            <h1>Match Schedules</h1>
+            <p class="subtitle">IUCAA Annual Sports Events 2026–27</p>
+            <a class="back-link" href="{% url 'pages:home' %}">&larr; Back to Home</a>
+        </header>
+
+        <div class="notice-bar">
+            Dear Participant, please check the website daily for up-to-date match timings and reschedules.
+        </div>
+
+        <div class="sport-list">
+            {% for sp in sports_list %}
+            <a class="sport-row" href="{% url 'pages:sport-schedule' sp.slug %}">
+                <div>
+                    <div class="sport-name">{{ sp.name }}</div>
+                    <div class="sport-meta">
+                        {{ sp.total_matches }} Match{{ sp.total_matches|pluralize:"es" }}
+                        {% if sp.next_dt %} &middot; Next: {{ sp.next_dt|date:"d M (D), g:i A" }}{% endif %}
+                    </div>
+                </div>
+                <span class="sport-arrow" aria-hidden="true">View Fixtures &rarr;</span>
+            </a>
+            {% empty %}
+            <p class="subtitle">No schedules have been published yet.</p>
+            {% endfor %}
+        </div>
+
+        <footer>Inter-University Centre for Astronomy and Astrophysics (IUCAA), Pune</footer>
+    </main>
+
+    <div class="waves-wrap" aria-hidden="true">
+        <svg class="waves" xmlns="http://www.w3.org/2000/svg" viewBox="0 24 150 28" preserveAspectRatio="none">
+            <defs><path id="gentle-wave" d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z" /></defs>
+            <g class="parallax">
+                <use href="#gentle-wave" x="48" y="0" fill="rgba(0, 168, 204, 0.55)" />
+                <use href="#gentle-wave" x="48" y="3" fill="rgba(0, 136, 170, 0.4)" />
+            </g>
+        </svg>
+    </div>
+
+    <script>
+        (function initStarfield() {
+            const container = document.getElementById("starfield");
+            if (!container) return;
+            const fragment = document.createDocumentFragment();
+            for (let i = 0; i < 65; i += 1) {
+                const star = document.createElement("span");
+                const size = (Math.random() * 2 + 1).toFixed(1);
+                star.className = "star";
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.left = `${(Math.random() * 100).toFixed(2)}%`;
+                star.style.top = `${(Math.random() * 100).toFixed(2)}%`;
+                star.style.setProperty("--duration", `${(Math.random() * 4 + 2.5).toFixed(1)}s`);
+                fragment.appendChild(star);
+            }
+            container.appendChild(fragment);
+        })();
+    </script>
+</body>
+</html>
+

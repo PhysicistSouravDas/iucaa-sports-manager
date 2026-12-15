@@ -1,0 +1,170 @@
+<section class="board-section" aria-label="Today's Fixtures">
+    <div class="board-date-title">Today's Fixtures: {{ today_date|date:"M d (l)" }}</div>
+
+    {% if today_board.has_any %}
+        <div class="sport-header">
+            <span>Badminton</span>
+            <a class="sport-more-link" href="{% url 'pages:sport-schedule' 'badminton' %}">Full Schedule &rarr;</a>
+        </div>
+        {% if today_board.badminton %}
+        <table class="match-table">
+            <thead>
+                <tr><th class="col-time">Time</th><th>Match</th><th class="col-cat">Category</th></tr>
+            </thead>
+            <tbody>
+                {% for m in today_board.badminton %}
+                <tr class="match-row">
+                    <td class="time-slot">{{ m.local_dt|date:"g:i A" }}<div class="match-code-sub">{{ m.code }}</div></td>
+                    <td class="match-cell">{% include 'pages/_match_cell.html' with m=m %}</td>
+                    <td class="cat-cell">
+                        {{ m.category_name }}
+                        {% if m.group_name and not m.is_knockout %}<div class="cat-sub">({{ m.group_name }})</div>{% endif %}
+                        {% if m.is_knockout %}<div class="stage-tag{% if m.is_final %} stage-final{% endif %}">{{ m.stage_display }}</div>{% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="no-matches-row">NO MATCHES SCHEDULED</div>
+        {% endif %}
+
+        <div class="sport-header">
+            <span>Carrom</span>
+            <a class="sport-more-link" href="{% url 'pages:sport-schedule' 'carrom' %}">Full Schedule &rarr;</a>
+        </div>
+        {% if today_board.carrom_slots %}
+        <table class="match-table">
+            <thead>
+                <tr><th class="col-time">Time</th><th>Board 1</th><th>Board 2</th></tr>
+            </thead>
+            <tbody>
+                {% for slot in today_board.carrom_slots %}
+                <tr class="match-row">
+                    <td class="time-slot">{{ slot.time|date:"g:i A" }}</td>
+                    <td class="match-cell">
+                        {% if slot.b1 %}
+                            {% include 'pages/_match_cell.html' with m=slot.b1 %}
+                            <div class="board-meta">{{ slot.b1.code }} &middot; {% if slot.b1.is_knockout %}<span class="stage-inline">{{ slot.b1.stage_display }}</span>{% else %}{{ slot.b1.group_name }}{% endif %}</div>
+                        {% else %}
+                            <span class="muted-dash">No Match</span>
+                        {% endif %}
+                    </td>
+                    <td class="match-cell">
+                        {% if slot.b2 %}
+                            {% include 'pages/_match_cell.html' with m=slot.b2 %}
+                            <div class="board-meta">{{ slot.b2.code }} &middot; {% if slot.b2.is_knockout %}<span class="stage-inline">{{ slot.b2.stage_display }}</span>{% else %}{{ slot.b2.group_name }}{% endif %}</div>
+                        {% else %}
+                            <span class="muted-dash">No Match</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="no-matches-row">NO MATCHES SCHEDULED</div>
+        {% endif %}
+
+        <div class="sport-header">
+            <span>Table Tennis</span>
+            <a class="sport-more-link" href="{% url 'pages:sport-schedule' 'table-tennis' %}">Full Schedule &rarr;</a>
+        </div>
+        {% if today_board.tt %}
+        <table class="match-table">
+            <thead>
+                <tr><th class="col-time">Time</th><th>Match</th><th class="col-cat">Category / Round</th></tr>
+            </thead>
+            <tbody>
+                {% for m in today_board.tt %}
+                <tr class="match-row">
+                    <td class="time-slot">{{ m.local_dt|date:"g:i A" }}<div class="match-code-sub">{{ m.code }}</div></td>
+                    <td class="match-cell">{% include 'pages/_match_cell.html' with m=m %}</td>
+                    <td class="cat-cell">
+                        {{ m.category_name }}
+                        {% if m.group_name and not m.is_knockout %}<div class="cat-sub">({{ m.group_name }})</div>{% endif %}
+                        {% if m.is_knockout %}<div class="stage-tag{% if m.is_final %} stage-final{% endif %}">{{ m.stage_display }}</div>{% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="no-matches-row">NO MATCHES SCHEDULED</div>
+        {% endif %}
+    {% else %}
+        <div class="rest-day-card">
+            No matches scheduled today.
+            {% if next_match_date %}
+                <div class="rest-day-next">Next up: <strong>{{ next_match_date|date:"M d (l)" }}</strong> &middot; <a href="{% url 'pages:match' %}">View Full Schedules &rarr;</a></div>
+            {% endif %}
+        </div>
+    {% endif %}
+</section>
+
+{% if yesterday_board.has_any %}
+<section class="board-section board-results" aria-label="Yesterday's Results">
+    <div class="board-date-title results-title">Results: {{ yesterday_date|date:"M d (l)" }}</div>
+
+    <div class="sport-header"><span>Badminton</span></div>
+    {% if yesterday_board.badminton %}
+    <table class="match-table">
+        <thead>
+            <tr><th class="col-time">Time</th><th>Match</th><th class="col-cat">Category</th></tr>
+        </thead>
+        <tbody>
+            {% for m in yesterday_board.badminton %}
+            <tr class="match-row">
+                <td class="time-slot">{{ m.local_dt|date:"g:i A" }}</td>
+                <td class="match-cell">{% include 'pages/_match_cell.html' with m=m %}</td>
+                <td class="cat-cell">{{ m.category_name }}{% if m.is_knockout %}<div class="stage-tag{% if m.is_final %} stage-final{% endif %}">{{ m.stage_display }}</div>{% endif %}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="no-matches-row">NO RESULTS</div>
+    {% endif %}
+
+    <div class="sport-header"><span>Carrom</span></div>
+    {% if yesterday_board.carrom_slots %}
+    <table class="match-table">
+        <thead>
+            <tr><th class="col-time">Time</th><th>Board 1</th><th>Board 2</th></tr>
+        </thead>
+        <tbody>
+            {% for slot in yesterday_board.carrom_slots %}
+            <tr class="match-row">
+                <td class="time-slot">{{ slot.time|date:"g:i A" }}</td>
+                <td class="match-cell">{% if slot.b1 %}{% include 'pages/_match_cell.html' with m=slot.b1 %}{% else %}<span class="muted-dash">No Match</span>{% endif %}</td>
+                <td class="match-cell">{% if slot.b2 %}{% include 'pages/_match_cell.html' with m=slot.b2 %}{% else %}<span class="muted-dash">No Match</span>{% endif %}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="no-matches-row">NO RESULTS</div>
+    {% endif %}
+
+    <div class="sport-header"><span>Table Tennis</span></div>
+    {% if yesterday_board.tt %}
+    <table class="match-table">
+        <thead>
+            <tr><th class="col-time">Time</th><th>Match</th><th class="col-cat">Category / Round</th></tr>
+        </thead>
+        <tbody>
+            {% for m in yesterday_board.tt %}
+            <tr class="match-row">
+                <td class="time-slot">{{ m.local_dt|date:"g:i A" }}</td>
+                <td class="match-cell">{% include 'pages/_match_cell.html' with m=m %}</td>
+                <td class="cat-cell">{{ m.category_name }}{% if m.is_knockout %}<div class="stage-tag{% if m.is_final %} stage-final{% endif %}">{{ m.stage_display }}</div>{% endif %}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="no-matches-row">NO RESULTS</div>
+    {% endif %}
+</section>
+{% endif %}
+
