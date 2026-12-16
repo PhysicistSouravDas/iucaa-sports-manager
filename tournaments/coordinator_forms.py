@@ -149,11 +149,16 @@ class MatchUpdateForm(forms.Form):
 
         s1_label = match.side1.display_name if match.side1 else (match.side1_label or 'Side 1')
         s2_label = match.side2.display_name if match.side2 else (match.side2_label or 'Side 2')
+        draw_label = (
+            '1–1 Split (Both won 1 round)'
+            if self.scoring_format == Sport.ScoringFormat.POINTS
+            else 'Draw / Tie'
+        )
         self.fields['winner_side'].choices = [
             ('', '— Not decided yet —'),
             (str(Match.WinnerSide.SIDE_1), f'Side 1: {s1_label}'),
             (str(Match.WinnerSide.SIDE_2), f'Side 2: {s2_label}'),
-            (str(Match.WinnerSide.DRAW), 'Draw / Tie'),
+            (str(Match.WinnerSide.DRAW), draw_label),
         ]
 
     @staticmethod

@@ -418,7 +418,7 @@
                 <div class="match-right">
                     {% if m.outcome == 'win' %}<span class="outcome-badge outcome-win">Won</span>
                     {% elif m.outcome == 'loss' %}<span class="outcome-badge outcome-loss">Lost</span>
-                    {% elif m.outcome == 'draw' %}<span class="outcome-badge outcome-draw">Draw</span>
+                    {% elif m.outcome == 'draw' %}<span class="outcome-badge outcome-draw">{% if m.sport_slug == 'carrom' %}1–1{% else %}Draw{% endif %}</span>
                     {% elif m.status == 'cancelled' %}<span class="outcome-badge outcome-cancelled">Cancelled</span>{% endif %}
                     {% if m.score %}<div class="match-score">{{ m.score }}</div>{% endif %}
                     {% if m.local_dt %}<div class="match-meta" style="justify-content:flex-end; margin:2px 0 0;">{{ m.local_dt|date:"d M Y" }}</div>{% endif %}

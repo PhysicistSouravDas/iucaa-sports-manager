@@ -6,6 +6,6 @@
 {% elif m.status == 'walkover' %}<div class="status-line status-walkover">(Walkover)</div>
 {% elif m.status == 'rescheduled' %}<div class="status-line status-rescheduled">(Rescheduled)</div>
 {% elif m.status == 'cancelled' %}<div class="status-line status-cancelled">(Cancelled)</div>
-{% elif m.is_draw %}<div class="status-line status-draw">(Draw)</div>{% endif %}
+{% elif m.is_draw and m.sport_slug != 'carrom' %}<div class="status-line status-draw">(Draw)</div>{% endif %}
 {% if m.status_reason %}<div class="status-reason">{{ m.status_reason }}</div>{% endif %}
 
