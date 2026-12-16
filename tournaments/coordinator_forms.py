@@ -104,9 +104,11 @@ class MatchUpdateForm(forms.Form):
         widget=forms.TextInput(attrs={'placeholder': 'e.g. 1 - 0 or 92/4 (8 ov) vs 88/6 (8 ov)'}),
     )
 
-    # Carrom points (optional tie-breaker)
+    # Carrom points & margin
     points_1 = forms.IntegerField(required=False, min_value=0, max_value=999, label='Side 1 Points')
     points_2 = forms.IntegerField(required=False, min_value=0, max_value=999, label='Side 2 Points')
+    margin_1 = forms.IntegerField(required=False, min_value=-999, max_value=999, label='Side 1 Margin')
+    margin_2 = forms.IntegerField(required=False, min_value=-999, max_value=999, label='Side 2 Margin')
 
     # Football goals
     goals_1 = forms.IntegerField(required=False, min_value=0, max_value=99, label='Side 1 Goals')
@@ -170,6 +172,8 @@ class MatchUpdateForm(forms.Form):
             'score_summary': match.score_summary,
             'points_1': data.get('p1'),
             'points_2': data.get('p2'),
+            'margin_1': data.get('m1'),
+            'margin_2': data.get('m2'),
             'goals_1': data.get('goals_1'),
             'goals_2': data.get('goals_2'),
             'penalties': data.get('penalties', ''),
@@ -226,13 +230,33 @@ class MatchUpdateForm(forms.Form):
         elif self.scoring_format == Sport.ScoringFormat.POINTS:
             p1 = cleaned.get('points_1')
             p2 = cleaned.get('points_2')
+            m1 = cleaned.get('margin_1')
+            m2 = cleaned.get('margin_2')
             if (p1 is None) ^ (p2 is None):
-                raise forms.ValidationError('Enter board points for both sides, or leave both blank.')
+                raise forms.ValidationError('Enter points for both sides, or leave both blank')
             if p1 is not None and p2 is not None:
-                score_data = {'p1': p1, 'p2': p2}
+                score_data['p1'] = p1
+                score_data['p2'] = p2
                 score_summary = f'{p1} - {p2}'
             else:
                 score_summary = ''
+
+            if m1 is not None:
+                score_data['m1'] = m1
+            if m2 is not None:
+                score_data['m2'] = m2
+
+            if m1 is not None and m2 is not None:
+                margin_str = f'Margin: {m1} / {m2}'
+            elif m1 is not None:
+                margin_str = f'Margin: {m1}'
+            elif m2 is not None:
+                margin_str = f'Margin: {m2}'
+            else:
+                margin_str = ''
+
+            if margin_str:
+                score_summary = f'{score_summary} ({margin_str})' if score_summary else margin_str
 
         elif self.scoring_format == Sport.ScoringFormat.GOALS:
             g1 = cleaned.get('goals_1')

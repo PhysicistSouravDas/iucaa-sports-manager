@@ -67,16 +67,24 @@
 
         {% elif scoring_format == 'points' %}
             <div class="muted" style="margin: 8px 0;">
-                Board points are optional (used only as a tie-breaker in the Points Table).
+		Enter round points (1 point per round won) and margin below each side.
             </div>
-            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:12px; max-width:420px;">
-                <div class="field">
-                    <label for="{{ form.points_1.id_for_label }}">Side 1 Board Points</label>
+            <div style="display:grid; grid-template-columns:repeat(2, minmax(140px, 1fr)); gap:12px; max-width:460px;">
+                <div class="field" style="margin-bottom:0;">
+                    <label for="{{ form.points_1.id_for_label }}">Side 1 Points{% if match.side1 %} <span class="muted">({{ match.side1.display_name }})</span>{% endif %}</label>
                     {{ form.points_1 }}
                 </div>
-                <div class="field">
-                    <label for="{{ form.points_2.id_for_label }}">Side 2 Board Points</label>
+                <div class="field" style="margin-bottom:0;">
+                    <label for="{{ form.points_2.id_for_label }}">Side 2 Points{% if match.side2 %} <span class="muted">({{ match.side2.display_name }})</span>{% endif %}</label>
                     {{ form.points_2 }}
+                </div>
+                <div class="field" style="margin-bottom:0;">
+                    <label for="{{ form.margin_1.id_for_label }}">Side 1 Margin</label>
+                    {{ form.margin_1 }}
+                </div>
+                <div class="field" style="margin-bottom:0;">
+                    <label for="{{ form.margin_2.id_for_label }}">Side 2 Margin</label>
+                    {{ form.margin_2 }}
                 </div>
             </div>
 
