@@ -467,6 +467,19 @@
         .rest-day-next a { color: var(--accent-cyan); text-decoration: none; }
         .rest-day-next a:hover { text-decoration: underline; }
 
+        .player-link {
+            color: inherit;
+            text-decoration: none;
+            transition: color 0.15s ease;
+        }
+        .player-link:hover,
+        .player-link:focus-visible {
+            color: var(--accent-cyan);
+            text-decoration: underline dotted rgba(77, 184, 255, 0.75);
+            text-underline-offset: 4px;
+            outline: none;
+        }
+
         /* ---------- ARCHIVE GATEWAY ---------- */
         .divider {
             height: 1px;

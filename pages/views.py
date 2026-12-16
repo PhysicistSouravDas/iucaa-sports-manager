@@ -13,6 +13,7 @@ from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
 
+from players.utils import build_competitor_segments, player_public_slug
 from tournaments.models import Category, MarathonEntry, Match, Season, Sport
 from tournaments.standings import build_sport_standings, sport_rules_legend
 
@@ -111,6 +112,8 @@ def _serialize_match(m: Match) -> dict:
         'local_dt': local_dt,
         's1_name': s1_name,
         's2_name': s2_name,
+        's1_segments': build_competitor_segments(m.side1, m.side1_label or 'TBD'),
+        's2_segments': build_competitor_segments(m.side2, m.side2_label or 'TBD'),
         's1_badge': s1_badge,
         's2_badge': s2_badge,
         's1_winner': is_done and m.winner_side == Match.WinnerSide.SIDE_1,
@@ -200,7 +203,7 @@ def _build_daily_board_context(active_season: Season | None) -> dict:
         'category__sport',
         'side1',
         'side2',
-    )
+    ).prefetch_related('side1__players', 'side2__players')
 
     today_qs = list(
         base_qs.filter(scheduled_at__gte=today_start, scheduled_at__lt=today_end).order_by(
@@ -305,6 +308,7 @@ def marathon(request: HttpRequest) -> HttpResponse:
                     {
                         'order': idx,
                         'name': entry.player.full_name,
+                        'player_slug': player_public_slug(entry.player),
                         'sort_name': entry.player.full_name.lower(),
                         'gender_code': entry.player.gender,
                         'gender_label': entry.player.get_gender_display() or '—',
@@ -415,6 +419,7 @@ def sport_schedule(request: HttpRequest, sport_slug: str) -> HttpResponse:
         all_matches = list(
             Match.objects.filter(category__season=active_season, category__sport=sport)
             .select_related('category', 'category__sport', 'side1', 'side2')
+            .prefetch_related('side1__players', 'side2__players')
             .order_by('scheduled_at', 'match_code', 'pk')
         )
 

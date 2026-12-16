@@ -1,0 +1,1 @@
+{% for seg in segments %}{% if seg.sep %}{{ seg.sep }}{% endif %}{% if seg.slug %}<a class="player-link" href="{% url 'players:detail' seg.slug %}">{{ seg.text }}</a>{% else %}{{ seg.text }}{% endif %}{% endfor %}

@@ -2,6 +2,7 @@
 
 from collections import defaultdict
 
+from players.utils import build_competitor_segments
 from tournaments.models import Category, Competitor, Match, Season, Sport
 
 
@@ -65,7 +66,7 @@ def build_sport_standings(season: Season | None, sport: Sport) -> list[dict]:
     scoring = sport.scoring_format
     categories = list(
         Category.objects.filter(season=season, sport=sport)
-        .prefetch_related('competitors')
+        .prefetch_related('competitors__players')
         .order_by('display_order', 'name')
     )
     if not categories:
@@ -98,6 +99,7 @@ def build_sport_standings(season: Season | None, sport: Sport) -> list[dict]:
             row = {
                 'competitor_id': comp.pk,
                 'name': comp.display_name,
+                'segments': build_competitor_segments(comp),
                 'group_name': gname,
                 'played': 0,
                 'won': 0,

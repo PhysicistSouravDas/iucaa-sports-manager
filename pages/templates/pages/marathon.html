@@ -276,6 +276,19 @@
             font-weight: 500;
         }
 
+        .player-link {
+            color: inherit;
+            text-decoration: none;
+            transition: color 0.15s ease;
+        }
+        .player-link:hover,
+        .player-link:focus-visible {
+            color: var(--accent-green);
+            text-decoration: underline dotted rgba(74, 222, 128, 0.75);
+            text-underline-offset: 4px;
+            outline: none;
+        }
+
         .col-gender {
             width: 112px;
             text-align: right;
@@ -422,7 +435,7 @@
                     {% for r in group.runners %}
                     <tr data-order="{{ r.order }}" data-name="{{ r.sort_name }}">
                         <td class="col-idx" data-row-num>{{ r.order }}</td>
-                        <td class="col-name">{{ r.name }}</td>
+			<td class="col-name">{% if r.player_slug %}<a class="player-link" href="{% url 'players:detail' r.player_slug %}">{{ r.name }}</a>{% else %}{{ r.name }}{% endif %}</td>
                         <td class="col-gender">
                             {% if r.gender_code == 'M' %}
                             <span class="gender-badge gender-m" aria-label="Male">&#9794; Male</span>

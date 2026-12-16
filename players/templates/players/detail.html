@@ -1,0 +1,490 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#050814">
+    <title>{{ player.full_name }} · IASE 2026–27</title>
+    <link rel="icon" type="image/x-icon" href="{% static 'pages/img/favicon.ico' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep: #050814;
+            --card-bg: rgba(13, 20, 38, 0.84);
+            --card-border: rgba(125, 211, 252, 0.2);
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --accent-cyan: #4db8ff;
+            --accent-green: #4ade80;
+            --accent-gold: #fbbf24;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            min-height: 100dvh;
+            font-family: 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--text-primary);
+            background: radial-gradient(circle at 50% 10%, #162344 0%, var(--bg-deep) 68%, #02040a 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 24px 18px 110px;
+            overflow-x: hidden;
+            position: relative;
+        }
+        #starfield { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+        .star { position: absolute; border-radius: 50%; background: #ffffff; opacity: 0.75; animation: twinkle var(--duration, 4s) ease-in-out infinite alternate; }
+        @keyframes twinkle { from { opacity: 0.2; } to { opacity: 0.9; } }
+        .page-card {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 840px;
+            margin: auto 0;
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--card-border);
+            border-radius: 22px;
+            padding: 30px 32px 26px;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+        }
+        .top-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 22px;
+        }
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: rgba(77, 184, 255, 0.12);
+            border: 1px solid rgba(77, 184, 255, 0.35);
+            color: #7dd3fc;
+            font-size: 0.82rem;
+            font-weight: 500;
+            text-decoration: none;
+        }
+        .back-link:hover { background: rgba(77, 184, 255, 0.22); }
+        .season-tag {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            letter-spacing: 0.04em;
+        }
+        .profile-hero {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            margin-bottom: 18px;
+        }
+        .avatar {
+            width: 68px;
+            height: 68px;
+            border-radius: 18px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.45rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            color: #e0f2fe;
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.32), rgba(14, 165, 233, 0.12));
+            border: 1px solid rgba(125, 211, 252, 0.45);
+        }
+        h1 {
+            font-size: clamp(1.4rem, 4vw, 1.95rem);
+            font-weight: 700;
+            color: #ffffff;
+            line-height: 1.2;
+            margin-bottom: 6px;
+        }
+        .pill-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+        }
+        .event-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 500;
+            text-decoration: none;
+            color: #bae6fd;
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+        }
+        .event-pill:hover { border-color: var(--accent-cyan); color: #ffffff; }
+        .event-pill-marathon {
+            color: #bbf7d0;
+            background: rgba(74, 222, 128, 0.12);
+            border-color: rgba(74, 222, 128, 0.32);
+        }
+        .event-pill-coord {
+            color: #fde68a;
+            background: rgba(251, 191, 36, 0.14);
+            border-color: rgba(251, 191, 36, 0.38);
+        }
+        .bio-box {
+            padding: 13px 16px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.035);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.55;
+            margin-bottom: 18px;
+            white-space: pre-line;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+        .stat-box {
+            padding: 12px 10px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.035);
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            text-align: center;
+        }
+        .stat-num {
+            display: block;
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #ffffff;
+            font-variant-numeric: tabular-nums;
+        }
+        .stat-num-win { color: var(--accent-green); }
+        .stat-num-up { color: var(--accent-cyan); }
+        .stat-label {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+        }
+        .section-heading {
+            font-size: 0.95rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            color: var(--accent-cyan);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            padding-bottom: 6px;
+            margin: 22px 0 12px;
+        }
+        .match-list { display: flex; flex-direction: column; gap: 10px; }
+        .match-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 13px 16px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(148, 163, 184, 0.16);
+        }
+        .match-left { min-width: 0; }
+        .match-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 7px;
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+        .match-code {
+            font-family: 'Courier New', monospace;
+            font-weight: 700;
+            color: var(--accent-cyan);
+        }
+        .match-vs {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            line-height: 1.45;
+        }
+        .vs-word { color: #ffcc00; font-weight: 700; font-style: italic; font-size: 0.82rem; margin-right: 4px; }
+        .partner-line { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+        .reason-line { font-size: 0.76rem; color: #fbbf24; font-style: italic; margin-top: 3px; }
+        .match-right {
+            text-align: right;
+            flex-shrink: 0;
+        }
+        .match-time {
+            font-family: 'Courier New', monospace;
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: #e2e8f0;
+            white-space: nowrap;
+        }
+        .match-score {
+            font-family: 'Courier New', monospace;
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--accent-gold);
+            margin-top: 2px;
+        }
+        .outcome-badge {
+            display: inline-block;
+            padding: 2px 9px;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+        .outcome-win { background: rgba(34, 197, 94, 0.18); border: 1px solid rgba(74, 222, 128, 0.45); color: #86efac; }
+        .outcome-loss { background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(248, 113, 113, 0.4); color: #fecaca; }
+        .outcome-draw { background: rgba(148, 163, 184, 0.18); border: 1px solid rgba(148, 163, 184, 0.4); color: #e2e8f0; }
+        .outcome-live { background: #dc2626; color: #ffffff; }
+        .outcome-cancelled { background: rgba(127, 29, 29, 0.45); color: #fecaca; }
+        .stage-pill {
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            background: rgba(255, 87, 34, 0.25);
+            color: #fdba74;
+        }
+        .stage-final {
+            background: linear-gradient(135deg, #ffd700, #ffb300);
+            color: #000000;
+        }
+        .marathon-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 14px 18px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, rgba(74, 222, 128, 0.12), rgba(34, 197, 94, 0.04));
+            border: 1px solid rgba(74, 222, 128, 0.32);
+        }
+        .empty-note { font-size: 0.86rem; color: var(--text-muted); padding: 8px 2px; }
+        .player-link {
+            color: inherit;
+            text-decoration: none;
+            transition: color 0.15s ease, text-decoration-color 0.15s ease;
+        }
+        .player-link:hover,
+        .player-link:focus-visible {
+            color: var(--accent-cyan);
+            text-decoration: underline dotted rgba(77, 184, 255, 0.75);
+            text-underline-offset: 4px;
+            outline: none;
+        }
+        footer { margin-top: 26px; text-align: center; font-size: 0.76rem; color: var(--text-muted); }
+        .waves-wrap { position: fixed; bottom: 0; left: 0; width: 100%; height: 92px; pointer-events: none; z-index: 1; }
+        .waves { width: 100%; height: 100%; display: block; }
+        .parallax > use { animation: drift 24s cubic-bezier(0.55, 0.5, 0.45, 0.5) infinite; }
+        @keyframes drift { 0% { transform: translate3d(-90px, 0, 0); } 100% { transform: translate3d(85px, 0, 0); } }
+        @media (max-width: 640px) {
+            body { padding: 10px 8px 96px; }
+            .page-card { padding: 20px 14px 20px; border-radius: 16px; }
+            .profile-hero { align-items: flex-start; }
+            .avatar { width: 54px; height: 54px; font-size: 1.2rem; }
+            .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .match-card { flex-direction: column; align-items: flex-start; }
+            .match-right { text-align: left; }
+        }
+    </style>
+</head>
+<body>
+    <div id="starfield" aria-hidden="true"></div>
+    <main class="page-card">
+        <nav class="top-nav">
+            <a class="back-link" href="{% url 'pages:home' %}">&larr; Back to Home</a>
+            <span class="season-tag">IASE {{ season.name|default:"2026–27" }} Athlete Profile</span>
+        </nav>
+
+        <header class="profile-hero">
+            <div class="avatar" aria-hidden="true">{{ initials }}</div>
+            <div>
+                <h1>{{ player.full_name }}</h1>
+                <div class="pill-row">
+                    {% for sp_name in coordinated_sports %}
+                    <span class="event-pill event-pill-coord">Coordinator &middot; {{ sp_name }}</span>
+                    {% endfor %}
+                    {% for ev in event_badges %}
+                        {% if ev.is_marathon %}
+                        <a class="event-pill event-pill-marathon" href="{% url 'pages:marathon' %}">Marathon &middot; {{ ev.category_name }}</a>
+                        {% else %}
+                        <a class="event-pill" href="{% url 'pages:sport-schedule' ev.sport_slug %}">{{ ev.sport_name }} &middot; {{ ev.category_name }}</a>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        </header>
+
+        {% if player.bio %}
+        <div class="bio-box">{{ player.bio }}</div>
+        {% endif %}
+
+        <section class="stats-grid" aria-label="Season Summary">
+            <div class="stat-box">
+                <span class="stat-num">{{ sports_count }}</span>
+                <span class="stat-label">Sport{{ sports_count|pluralize }}</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-num stat-num-up">{{ stats.upcoming }}</span>
+                <span class="stat-label">Upcoming</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-num">{{ stats.played }}</span>
+                <span class="stat-label">Played</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-num stat-num-win">{{ stats.won }}</span>
+                <span class="stat-label">Won</span>
+            </div>
+        </section>
+
+        {% if upcoming_matches %}
+        <h2 class="section-heading">Upcoming &amp; Live Matches ({{ upcoming_matches|length }})</h2>
+        <div class="match-list">
+            {% for m in upcoming_matches %}
+            <div class="match-card">
+                <div class="match-left">
+                    <div class="match-meta">
+                        <span class="match-code">{{ m.code }}</span>
+                        <span>{{ m.sport_name }} &middot; {{ m.category_name }}</span>
+                        {% if m.group_name and not m.is_knockout %}<span>({{ m.group_name }})</span>{% endif %}
+                        {% if m.venue %}<span>&middot; {{ m.venue }}</span>{% endif %}
+                        {% if m.is_knockout %}<span class="stage-pill{% if m.is_final %} stage-final{% endif %}">{{ m.stage_display }}</span>{% endif %}
+                    </div>
+                    <div class="match-vs">
+                        <span class="vs-word">vs</span>
+                        {% include 'players/_competitor_name.html' with segments=m.opponent_segments %}
+                    </div>
+                    {% if m.partners %}
+                    <div class="partner-line">
+                        Partner:
+                        {% for pt in m.partners %}{% if not forloop.first %}, {% endif %}{% if pt.slug %}<a class="player-link" href="{% url 'players:detail' pt.slug %}">{{ pt.name }}</a>{% else %}{{ pt.name }}{% endif %}{% endfor %}
+                    </div>
+                    {% endif %}
+                    {% if m.status_reason %}<div class="reason-line">{{ m.status_reason }}</div>{% endif %}
+                </div>
+                <div class="match-right">
+                    {% if m.status == 'live' %}<div style="margin-bottom:4px;"><span class="outcome-badge outcome-live">LIVE</span></div>{% endif %}
+                    <div class="match-time">
+                        {% if m.local_dt %}{{ m.local_dt|date:"d M (D) · g:i A" }}{% else %}Time TBD{% endif %}
+                    </div>
+                    {% if m.score %}<div class="match-score">{{ m.score }}</div>{% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if past_matches %}
+        <h2 class="section-heading">Match History ({{ past_matches|length }})</h2>
+        <div class="match-list">
+            {% for m in past_matches %}
+            <div class="match-card">
+                <div class="match-left">
+                    <div class="match-meta">
+                        <span class="match-code">{{ m.code }}</span>
+                        <span>{{ m.sport_name }} &middot; {{ m.category_name }}</span>
+                        {% if m.is_knockout %}<span class="stage-pill{% if m.is_final %} stage-final{% endif %}">{{ m.stage_display }}</span>{% endif %}
+                    </div>
+                    <div class="match-vs">
+                        <span class="vs-word">vs</span>
+                        {% include 'players/_competitor_name.html' with segments=m.opponent_segments %}
+                    </div>
+                    {% if m.partners %}
+                    <div class="partner-line">
+                        Partner:
+                        {% for pt in m.partners %}{% if not forloop.first %}, {% endif %}{% if pt.slug %}<a class="player-link" href="{% url 'players:detail' pt.slug %}">{{ pt.name }}</a>{% else %}{{ pt.name }}{% endif %}{% endfor %}
+                    </div>
+                    {% endif %}
+                    {% if m.status_reason %}<div class="reason-line">{{ m.status_reason }}</div>{% endif %}
+                </div>
+                <div class="match-right">
+                    {% if m.outcome == 'win' %}<span class="outcome-badge outcome-win">Won</span>
+                    {% elif m.outcome == 'loss' %}<span class="outcome-badge outcome-loss">Lost</span>
+                    {% elif m.outcome == 'draw' %}<span class="outcome-badge outcome-draw">Draw</span>
+                    {% elif m.status == 'cancelled' %}<span class="outcome-badge outcome-cancelled">Cancelled</span>{% endif %}
+                    {% if m.score %}<div class="match-score">{{ m.score }}</div>{% endif %}
+                    {% if m.local_dt %}<div class="match-meta" style="justify-content:flex-end; margin:2px 0 0;">{{ m.local_dt|date:"d M Y" }}</div>{% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if marathon_entry %}
+        <h2 class="section-heading" style="color: var(--accent-green);">Marathon · Dec 19</h2>
+        <div class="marathon-card">
+            <div>
+                <div style="font-weight:600; color:#ffffff;">{{ marathon_entry.category.name }}</div>
+                <div style="font-size:0.8rem; color:#bbf7d0;">
+                    Status: {{ marathon_entry.get_status_display }}
+                    {% if marathon_entry.bib_number %} &middot; Bib #{{ marathon_entry.bib_number }}{% endif %}
+                </div>
+            </div>
+            <div style="text-align:right;">
+                {% if marathon_time %}
+                    <div style="font-family:'Courier New', monospace; font-size:1.05rem; font-weight:700; color:#4ade80;">{{ marathon_time }}</div>
+                    {% if marathon_entry.rank %}<div style="font-size:0.78rem; color:#fde68a;">Rank #{{ marathon_entry.rank }}</div>{% endif %}
+                {% else %}
+                    <a class="event-pill event-pill-marathon" href="{% url 'pages:marathon' %}">View Runners &rarr;</a>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if not upcoming_matches and not past_matches and not marathon_entry %}
+        <p class="empty-note">No scheduled matches recorded yet for this season.</p>
+        {% endif %}
+
+        <footer>Inter-University Centre for Astronomy and Astrophysics (IUCAA), Pune</footer>
+    </main>
+
+    <div class="waves-wrap" aria-hidden="true">
+        <svg class="waves" xmlns="http://www.w3.org/2000/svg" viewBox="0 24 150 28" preserveAspectRatio="none">
+            <defs><path id="gentle-wave" d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z" /></defs>
+            <g class="parallax">
+                <use href="#gentle-wave" x="48" y="0" fill="rgba(0, 168, 204, 0.55)" />
+                <use href="#gentle-wave" x="48" y="3" fill="rgba(0, 136, 170, 0.4)" />
+            </g>
+        </svg>
+    </div>
+
+    <script>
+        (function initStarfield() {
+            const container = document.getElementById("starfield");
+            if (!container) return;
+            const fragment = document.createDocumentFragment();
+            for (let i = 0; i < 65; i += 1) {
+                const star = document.createElement("span");
+                const size = (Math.random() * 2 + 1).toFixed(1);
+                star.className = "star";
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.left = `${(Math.random() * 100).toFixed(2)}%`;
+                star.style.top = `${(Math.random() * 100).toFixed(2)}%`;
+                star.style.setProperty("--duration", `${(Math.random() * 4 + 2.5).toFixed(1)}s`);
+                fragment.appendChild(star);
+            }
+            container.appendChild(fragment);
+        })();
+    </script>
+</body>
+</html>
+

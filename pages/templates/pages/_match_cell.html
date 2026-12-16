@@ -1,6 +1,6 @@
-<span class="{% if m.s1_winner %}winner-name{% endif %}{% if m.status == 'cancelled' %} cancelled-name{% endif %}">{{ m.s1_name }}{% if m.s1_winner %} <span class="trophy-icon">&#127942;</span>{% endif %}</span>{% if m.s1_badge %} <span class="seed-badge">{{ m.s1_badge }}</span>{% endif %}
+<span class="{% if m.s1_winner %}winner-name{% endif %}{% if m.status == 'cancelled' %} cancelled-name{% endif %}">{% include 'players/_competitor_name.html' with segments=m.s1_segments %}{% if m.s1_winner %} <span class="trophy-icon">&#127942;</span>{% endif %}</span>{% if m.s1_badge %} <span class="seed-badge">{{ m.s1_badge }}</span>{% endif %}
 <span class="vs-badge{% if m.status == 'cancelled' %} cancelled-vs{% endif %}">VS</span>
-<span class="{% if m.s2_winner %}winner-name{% endif %}{% if m.status == 'cancelled' %} cancelled-name{% endif %}">{{ m.s2_name }}{% if m.s2_winner %} <span class="trophy-icon">&#127942;</span>{% endif %}</span>{% if m.s2_badge %} <span class="seed-badge">{{ m.s2_badge }}</span>{% endif %}
+<span class="{% if m.s2_winner %}winner-name{% endif %}{% if m.status == 'cancelled' %} cancelled-name{% endif %}">{% include 'players/_competitor_name.html' with segments=m.s2_segments %}{% if m.s2_winner %} <span class="trophy-icon">&#127942;</span>{% endif %}</span>{% if m.s2_badge %} <span class="seed-badge">{{ m.s2_badge }}</span>{% endif %}
 {% if m.score %}<div class="match-score">{{ m.score }}</div>{% endif %}
 {% if m.status == 'live' %}<div class="status-line"><span class="blink-dot"></span> <span class="live-pill-text">LIVE</span></div>
 {% elif m.status == 'walkover' %}<div class="status-line status-walkover">(Walkover)</div>
