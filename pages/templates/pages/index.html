@@ -208,6 +208,32 @@
             color: #ffffff;
         }
 
+        .standings-strip {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: -10px 0 22px;
+        }
+
+        .st-pill {
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #7dd3fc;
+            background: rgba(77, 184, 255, 0.1);
+            border: 1px solid rgba(77, 184, 255, 0.3);
+            text-decoration: none;
+            transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        }
+
+        .st-pill:hover {
+            background: rgba(77, 184, 255, 0.22);
+            border-color: var(--accent-cyan);
+            color: #ffffff;
+        }
+
         /* ---------- DAILY MATCH BOARD (2025-26 STYLE) ---------- */
         .board-section { margin-top: 8px; }
         .board-results { margin-top: 34px; }
@@ -603,6 +629,14 @@
                 <span aria-hidden="true">&rarr;</span>
             </a>
         </nav>
+
+        {% if standings_sports %}
+        <div class="standings-strip" aria-label="Points Tables">
+            {% for sp in standings_sports %}
+            <a class="st-pill" href="{% url 'pages:sport-standings' sp.slug %}">{{ sp.name }} Standings</a>
+            {% endfor %}
+        </div>
+        {% endif %}
 
         <div id="live-board">
             {% include 'pages/_daily_board.html' %}

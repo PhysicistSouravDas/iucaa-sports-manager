@@ -14,6 +14,7 @@ from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
 
 from tournaments.models import Category, MarathonEntry, Match, Season, Sport
+from tournaments.standings import build_sport_standings, sport_rules_legend
 
 
 def _format_file_size(size_bytes: int) -> str:
@@ -61,6 +62,21 @@ def _get_rules_documents(season_slug: str) -> tuple[list[dict], list[dict]]:
             sport_docs.append(item)
 
     return general_docs, sport_docs
+
+
+def _get_standings_sports(active_season: Season | None) -> list[Sport]:
+    """Return sports that have registered competitors in the active season."""
+    if active_season is None:
+        return []
+    return list(
+        Sport.objects.filter(
+            categories__season=active_season,
+            categories__competitors__isnull=False,
+        )
+        .exclude(scoring_format=Sport.ScoringFormat.TIMED_RACE)
+        .distinct()
+        .order_by('display_order', 'name')
+    )
 
 
 def _day_bounds(target_date: date) -> tuple[datetime, datetime]:
@@ -249,6 +265,7 @@ def home(request: HttpRequest) -> HttpResponse:
         'season': active_season,
         'marathon_count': marathon_count,
         'rules_count': rules_count,
+        'standings_sports': _get_standings_sports(active_season),
     }
     context.update(_build_daily_board_context(active_season))
     return render(request, 'pages/index.html', context)
@@ -401,7 +418,6 @@ def sport_schedule(request: HttpRequest, sport_slug: str) -> HttpResponse:
             .order_by('scheduled_at', 'match_code', 'pk')
         )
 
-        # Upcoming fixtures: today onwards (includes today's completed matches dimmed)
         upcoming_by_date: dict[date, list[dict]] = defaultdict(list)
         completed_by_date: dict[date, list[dict]] = defaultdict(list)
 
@@ -432,6 +448,71 @@ def sport_schedule(request: HttpRequest, sport_slug: str) -> HttpResponse:
             'completed_days': completed_days,
             'has_upcoming': bool(upcoming_days),
             'has_results': bool(completed_days),
+        },
+    )
+
+
+def standings_hub(request: HttpRequest) -> HttpResponse:
+    """Hub listing all sports with live group standings."""
+    active_season = Season.objects.filter(is_active=True).first()
+    sports = _get_standings_sports(active_season)
+    sport_cards = []
+
+    for sp in sports:
+        comp_count = (
+            Category.objects.filter(season=active_season, sport=sp)
+            .aggregate(total=Count('competitors', distinct=True))
+            .get('total')
+            or 0
+        )
+        done_count = Match.objects.filter(
+            category__season=active_season,
+            category__sport=sp,
+            stage=Match.Stage.GROUP,
+            status__in=[Match.Status.COMPLETED, Match.Status.WALKOVER],
+        ).count()
+        total_group = Match.objects.filter(
+            category__season=active_season,
+            category__sport=sp,
+            stage=Match.Stage.GROUP,
+        ).count()
+        sport_cards.append(
+            {
+                'name': sp.name,
+                'slug': sp.slug,
+                'competitors': comp_count,
+                'done_group': done_count,
+                'total_group': total_group,
+            }
+        )
+
+    return render(
+        request,
+        'pages/standings_hub.html',
+        {
+            'season': active_season,
+            'sport_cards': sport_cards,
+        },
+    )
+
+
+def sport_standings(request: HttpRequest, sport_slug: str) -> HttpResponse:
+    """Render live group standings / points tables for a specific sport."""
+    active_season = Season.objects.filter(is_active=True).first()
+    sport = get_object_or_404(Sport, slug=sport_slug)
+    category_blocks = build_sport_standings(active_season, sport)
+    all_sports = _get_standings_sports(active_season)
+
+    return render(
+        request,
+        'pages/standings.html',
+        {
+            'season': active_season,
+            'sport': sport,
+            'scoring_format': sport.scoring_format,
+            'rules_legend': sport_rules_legend(sport),
+            'category_blocks': category_blocks,
+            'all_sports': all_sports,
         },
     )
 

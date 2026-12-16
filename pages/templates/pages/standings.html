@@ -1,0 +1,423 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#050814">
+    <title>{{ sport.name }} Standings · IASE 2026–27</title>
+    <link rel="icon" type="image/x-icon" href="{% static 'pages/img/favicon.ico' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep: #050814;
+            --card-bg: rgba(13, 20, 38, 0.84);
+            --card-border: rgba(125, 211, 252, 0.2);
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --accent-cyan: #4db8ff;
+            --accent-green: #4ade80;
+            --accent-gold: #fbbf24;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            min-height: 100dvh;
+            font-family: 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--text-primary);
+            background: radial-gradient(circle at 50% 10%, #162344 0%, var(--bg-deep) 68%, #02040a 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 24px 18px 110px;
+            overflow-x: hidden;
+            position: relative;
+        }
+        #starfield { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+        .star { position: absolute; border-radius: 50%; background: #ffffff; opacity: 0.75; animation: twinkle var(--duration, 4s) ease-in-out infinite alternate; }
+        @keyframes twinkle { from { opacity: 0.2; } to { opacity: 0.9; } }
+        .page-card {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 880px;
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--card-border);
+            border-radius: 22px;
+            padding: 32px 30px 26px;
+            text-align: center;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+        }
+        .logo img { width: 68px; height: auto; margin-bottom: 10px; }
+        h1 {
+            font-size: clamp(1.5rem, 4vw, 1.95rem);
+            font-weight: 700;
+            background: linear-gradient(to right, #ffffff, #a0d8ef);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 4px;
+        }
+        .subtitle { color: var(--text-muted); font-size: 0.88rem; margin-bottom: 14px; }
+        .nav-links {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+        .nav-links a {
+            color: var(--accent-cyan);
+            font-size: 0.86rem;
+            text-decoration: none;
+            border-bottom: 1px solid rgba(77, 184, 255, 0.45);
+            padding-bottom: 2px;
+        }
+        .sport-switch {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+        .switch-pill {
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            text-decoration: none;
+            color: var(--text-secondary);
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(148, 163, 184, 0.24);
+        }
+        .switch-pill.active {
+            background: var(--accent-cyan);
+            color: #050814;
+            border-color: var(--accent-cyan);
+            font-weight: 600;
+        }
+        .legend-bar {
+            display: inline-block;
+            padding: 7px 14px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            color: var(--text-secondary);
+            font-size: 0.78rem;
+            margin-bottom: 18px;
+        }
+        .filter-bar {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        .filter-pill {
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.76rem;
+            font-weight: 500;
+            padding: 5px 12px;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.28);
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-secondary);
+        }
+        .filter-pill.active {
+            background: rgba(77, 184, 255, 0.2);
+            border-color: var(--accent-cyan);
+            color: #ffffff;
+            font-weight: 600;
+        }
+        .cat-section {
+            text-align: left;
+            margin-bottom: 26px;
+        }
+        .cat-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 10px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        .cat-heading h2 {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: #ffffff;
+            letter-spacing: 0.03em;
+        }
+        .qual-note {
+            font-size: 0.75rem;
+            color: #86efac;
+            background: rgba(74, 222, 128, 0.1);
+            border: 1px solid rgba(74, 222, 128, 0.28);
+            padding: 2px 10px;
+            border-radius: 999px;
+        }
+        .group-card {
+            margin-bottom: 16px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.025);
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            overflow: hidden;
+        }
+        .group-title {
+            padding: 8px 14px;
+            font-size: 0.86rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #bae6fd;
+            background: rgba(77, 184, 255, 0.12);
+            border-left: 4px solid var(--accent-cyan);
+        }
+        .table-scroll {
+            width: 100%;
+            overflow-x: auto;
+        }
+        .standings-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.86rem;
+            font-variant-numeric: tabular-nums;
+        }
+        .standings-table th {
+            text-align: center;
+            font-size: 0.71rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            padding: 9px 8px;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+            white-space: nowrap;
+        }
+        .standings-table th.col-name,
+        .standings-table td.col-name {
+            text-align: left;
+        }
+        .standings-table td {
+            text-align: center;
+            padding: 10px 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            white-space: nowrap;
+        }
+        .standings-table tbody tr:last-child td { border-bottom: none; }
+        .standings-table tbody tr:hover { background: rgba(255, 255, 255, 0.035); }
+        .row-qualifies {
+            background: rgba(34, 197, 94, 0.08);
+        }
+        .row-qualifies td:first-child {
+            box-shadow: inset 3px 0 0 var(--accent-green);
+            color: #86efac;
+            font-weight: 700;
+        }
+        .col-rank { width: 42px; color: var(--text-muted); font-weight: 600; }
+        .col-name { font-weight: 500; color: var(--text-primary); white-space: normal; min-width: 165px; }
+        .col-pts { font-weight: 700; color: var(--accent-gold); font-size: 0.92rem; }
+        .diff-pos { color: #86efac; }
+        .diff-neg { color: #fca5a5; }
+        .diff-zero { color: var(--text-muted); }
+        .q-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent-green);
+            margin-right: 6px;
+            vertical-align: middle;
+        }
+        .qual-footnote {
+            margin-top: 8px;
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            text-align: center;
+        }
+        footer { margin-top: 22px; font-size: 0.76rem; color: var(--text-muted); }
+        .waves-wrap { position: fixed; bottom: 0; left: 0; width: 100%; height: 92px; pointer-events: none; z-index: 1; }
+        .waves { width: 100%; height: 100%; display: block; }
+        .parallax > use { animation: drift 24s cubic-bezier(0.55, 0.5, 0.45, 0.5) infinite; }
+        @keyframes drift { 0% { transform: translate3d(-90px, 0, 0); } 100% { transform: translate3d(85px, 0, 0); } }
+        @media (max-width: 680px) {
+            body { padding: 10px 8px 96px; }
+            .page-card { padding: 20px 12px 20px; border-radius: 16px; }
+            .standings-table { font-size: 0.8rem; }
+            .standings-table th, .standings-table td { padding: 8px 6px; }
+        }
+    </style>
+</head>
+<body>
+    <div id="starfield" aria-hidden="true"></div>
+    <main class="page-card">
+        <div class="logo">
+            <img src="{% static 'pages/img/iucaa_logo.svg' %}" alt="IUCAA Logo" width="68" height="68">
+        </div>
+        <h1>{{ sport.name }} Standings</h1>
+        <div class="subtitle">IUCAA Annual Sports Events 2026–27</div>
+
+        <div class="nav-links">
+            <a href="{% url 'pages:home' %}">&larr; Back to Home</a>
+            <a href="{% url 'pages:sport-schedule' sport.slug %}">{{ sport.name }} Schedule</a>
+            <a href="{% url 'pages:standings' %}">All Standings</a>
+        </div>
+
+        {% if all_sports|length > 1 %}
+        <div class="sport-switch">
+            {% for sp in all_sports %}
+            <a class="switch-pill {% if sp.slug == sport.slug %}active{% endif %}" href="{% url 'pages:sport-standings' sp.slug %}">{{ sp.name }}</a>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="legend-bar">{{ rules_legend }}</div>
+
+        {% if category_blocks|length > 1 %}
+        <div class="filter-bar" role="group" aria-label="Filter standings by category">
+            <button type="button" class="filter-pill active" data-cat="all">All Categories</button>
+            {% for cat in category_blocks %}
+            <button type="button" class="filter-pill" data-cat="{{ cat.slug }}">{{ cat.name }}</button>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% for cat in category_blocks %}
+        <section class="cat-section" data-cat-section="{{ cat.slug }}">
+            <div class="cat-heading">
+                <h2>{{ cat.name }}</h2>
+                <span class="qual-note">{{ cat.qualify_note }}</span>
+            </div>
+
+            {% for grp in cat.groups %}
+            <div class="group-card">
+                <div class="group-title">{{ grp.group_name }}</div>
+                <div class="table-scroll">
+                    <table class="standings-table">
+                        <thead>
+                            <tr>
+                                <th class="col-rank">#</th>
+                                <th class="col-name">Player / Team</th>
+                                <th>P</th>
+                                <th>W</th>
+                                {% if scoring_format == 'goals' or scoring_format == 'result_only' %}
+                                <th>D</th>
+                                {% endif %}
+                                <th>L</th>
+                                {% if scoring_format == 'sets' %}
+                                <th>Sets</th>
+                                <th>SD</th>
+                                <th>PF</th>
+                                <th>PA</th>
+                                <th>PD</th>
+                                {% elif scoring_format == 'points' %}
+                                <th>Pts For</th>
+                                <th>Pts Agst</th>
+                                <th>Diff</th>
+                                {% elif scoring_format == 'goals' %}
+                                <th>GF</th>
+                                <th>GA</th>
+                                <th>GD</th>
+                                {% endif %}
+                                <th>Pts</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in grp.rows %}
+                            <tr class="{% if r.qualifies %}row-qualifies{% endif %}">
+                                <td class="col-rank">{{ r.rank }}</td>
+                                <td class="col-name">{{ r.name }}</td>
+                                <td>{{ r.played }}</td>
+                                <td>{{ r.won }}</td>
+                                {% if scoring_format == 'goals' or scoring_format == 'result_only' %}
+                                <td>{{ r.drawn }}</td>
+                                {% endif %}
+                                <td>{{ r.lost }}</td>
+                                {% if scoring_format == 'sets' %}
+                                <td>{{ r.sets_won }}&ndash;{{ r.sets_lost }}</td>
+                                <td class="{% if r.sd > 0 %}diff-pos{% elif r.sd < 0 %}diff-neg{% else %}diff-zero{% endif %}">{{ r.sd_display }}</td>
+                                <td>{{ r.pf }}</td>
+                                <td>{{ r.pa }}</td>
+                                <td class="{% if r.pd > 0 %}diff-pos{% elif r.pd < 0 %}diff-neg{% else %}diff-zero{% endif %}">{{ r.pd_display }}</td>
+                                {% elif scoring_format == 'points' %}
+                                <td>{{ r.pf }}</td>
+                                <td>{{ r.pa }}</td>
+                                <td class="{% if r.pd > 0 %}diff-pos{% elif r.pd < 0 %}diff-neg{% else %}diff-zero{% endif %}">{{ r.pd_display }}</td>
+                                {% elif scoring_format == 'goals' %}
+                                <td>{{ r.pf }}</td>
+                                <td>{{ r.pa }}</td>
+                                <td class="{% if r.pd > 0 %}diff-pos{% elif r.pd < 0 %}diff-neg{% else %}diff-zero{% endif %}">{{ r.pd_display }}</td>
+                                {% endif %}
+                                <td class="col-pts">{{ r.points_display }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% endfor %}
+        </section>
+        {% empty %}
+        <p class="subtitle" style="padding: 24px 0;">No group standings have been published for {{ sport.name }} yet.</p>
+        {% endfor %}
+
+        <p class="qual-footnote">
+            <span class="q-dot" aria-hidden="true"></span>Qualification spots highlight green automatically as group matches are completed.
+        </p>
+
+        <footer>Inter-University Centre for Astronomy and Astrophysics (IUCAA), Pune</footer>
+    </main>
+
+    <div class="waves-wrap" aria-hidden="true">
+        <svg class="waves" xmlns="http://www.w3.org/2000/svg" viewBox="0 24 150 28" preserveAspectRatio="none">
+            <defs><path id="gentle-wave" d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z" /></defs>
+            <g class="parallax">
+                <use href="#gentle-wave" x="48" y="0" fill="rgba(0, 168, 204, 0.55)" />
+                <use href="#gentle-wave" x="48" y="3" fill="rgba(0, 136, 170, 0.4)" />
+            </g>
+        </svg>
+    </div>
+
+    <script>
+        (function initStarfield() {
+            const container = document.getElementById("starfield");
+            if (!container) return;
+            const fragment = document.createDocumentFragment();
+            for (let i = 0; i < 65; i += 1) {
+                const star = document.createElement("span");
+                const size = (Math.random() * 2 + 1).toFixed(1);
+                star.className = "star";
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.left = `${(Math.random() * 100).toFixed(2)}%`;
+                star.style.top = `${(Math.random() * 100).toFixed(2)}%`;
+                star.style.setProperty("--duration", `${(Math.random() * 4 + 2.5).toFixed(1)}s`);
+                fragment.appendChild(star);
+            }
+            container.appendChild(fragment);
+        })();
+
+        (function initCategoryFilter() {
+            const pills = document.querySelectorAll(".filter-pill[data-cat]");
+            const sections = document.querySelectorAll("[data-cat-section]");
+            pills.forEach((pill) => {
+                pill.addEventListener("click", () => {
+                    const selected = pill.dataset.cat;
+                    pills.forEach((p) => p.classList.toggle("active", p === pill));
+                    sections.forEach((sec) => {
+                        const show = selected === "all" || sec.dataset.catSection === selected;
+                        sec.style.display = show ? "" : "none";
+                    });
+                });
+            });
+        })();
+    </script>
+</body>
+</html>
+
