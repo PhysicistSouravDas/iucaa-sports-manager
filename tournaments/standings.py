@@ -39,6 +39,8 @@ def _qualify_note(sport_slug: str, category: Category, slots: int) -> str:
     if sport_slug == 'carrom':
         return 'Top 2 qualify (Group A/B -> SF, Group C -> Final)'
     if sport_slug == 'table-tennis':
+        if 'singles' in cat_slug:
+            return 'Top 2 advance to Quarter-finals'
         return 'Top 2 advance to Semifinals'
     return f'Top {slots} advance'
 
